@@ -1,0 +1,91 @@
+{
+  "encoding": {
+    "version": 1,
+    "videoCodec": "libx264",
+    "preset": "veryfast",
+    "crf": 21,
+    "maxrate": "6M",
+    "bufsize": "12M",
+    "filter": "scale=w=1080:h=1920:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",
+    "pixelFormat": "yuv420p",
+    "audioCodec": "copy",
+    "faststart": true
+  },
+  "videos": [
+    {
+      "id": "design-move",
+      "source": "оскар - дизайн ход.mp4",
+      "output": "design-move.mp4",
+      "src": "/videos/web/design-move.mp4",
+      "sourceSha256": "6c46d1cb67e6c4120f672029f42cfbf258e515acf3dff217d958c76db07ec6c1",
+      "outputSha256": "4a58fcf1a9cf3b02bf17e960b7d9fb519f733f916812b0fc86cf1b932f83fe7d",
+      "sourceBytes": 101051444,
+      "outputBytes": 27686339,
+      "sourceDuration": 39.866667,
+      "outputDuration": 39.866667,
+      "width": 1080,
+      "height": 1920,
+      "audioCodec": "aac"
+    },
+    {
+      "id": "developer-scam",
+      "source": "oskar - застройщик кидала.mp4",
+      "output": "developer-scam.mp4",
+      "src": "/videos/web/developer-scam.mp4",
+      "sourceSha256": "9eebf00361e897630036f548e0fcbed3d0dd63a550a6e4484dc3a4f7fed305db",
+      "outputSha256": "c02579985305bacc4457b2ca3e7f50cb502f37fe72ae5e2393e85a547cc818eb",
+      "sourceBytes": 118831808,
+      "outputBytes": 25474608,
+      "sourceDuration": 47.366667,
+      "outputDuration": 47.366667,
+      "width": 1080,
+      "height": 1920,
+      "audioCodec": "aac"
+    },
+    {
+      "id": "monorail",
+      "source": "вреоника монрельс.mp4",
+      "output": "monorail.mp4",
+      "src": "/videos/web/monorail.mp4",
+      "sourceSha256": "c12146e34670e7a1f6b25623cfbea050f8582ae6786b3304ed8b3303af29abd6",
+      "outputSha256": "f8a05ca74758f1c249592035ea471a41f988500255e96bb2a8827ec2db6c0d7e",
+      "sourceBytes": 74820868,
+      "outputBytes": 18810579,
+      "sourceDuration": 29.5,
+      "outputDuration": 29.5,
+      "width": 1080,
+      "height": 1920,
+      "audioCodec": "aac"
+    },
+    {
+      "id": "points-10",
+      "source": "точки рилс 10.mp4",
+      "output": "points-10.mp4",
+      "src": "/videos/web/points-10.mp4",
+      "sourceSha256": "6f35456a39df324c7fdb4e185cfeee7437f9e643cecc3e7a02127913605f7f03",
+      "outputSha256": "1578d725581b345f02de46bf7ae5d3fb2f2a24da842082c214f95d8c2f7ff018",
+      "sourceBytes": 58272927,
+      "outputBytes": 6442621,
+      "sourceDuration": 24.21839,
+      "outputDuration": 24.21839,
+      "width": 1080,
+      "height": 1920,
+      "audioCodec": "aac"
+    },
+    {
+      "id": "points-7",
+      "source": "точки рилс 7.mp4",
+      "output": "points-7.mp4",
+      "src": "/videos/web/points-7.mp4",
+      "sourceSha256": "b9345fd07f79a525ace354cfb4c7f18426a080e070d55940072c0affd65e04c3",
+      "outputSha256": "17bf40aa20882c6c1c6d45f705aa0233fb139f05d25a6fd66818cb3534d6ca50",
+      "sourceBytes": 50656289,
+      "outputBytes": 5698095,
+      "sourceDuration": 20.340658,
+      "outputDuration": 20.340658,
+      "width": 1080,
+      "height": 1920,
+      "audioCodec": "aac"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "design-move",
+    "audioPayloadSha256": "608861f258581d9b2c3ffa182e1250aa2da2f435bc2f1d6ffcb443cde4a00a39",
+    "ssimSample5to6seconds": "0.979604"
+  },
+  {
+    "id": "developer-scam",
+    "audioPayloadSha256": "f926578723541ac6e118527d41f01c5c18af80a8d002800bc9de4ad7786d6740",
+    "ssimSample5to6seconds": "0.986329"
+  },
+  {
+    "id": "monorail",
+    "audioPayloadSha256": "ba5b93678c706dcef5cbb1909c44475eec6b5f5871d08ced1d32f2fcba71fe34",
+    "ssimSample5to6seconds": "0.982780"
+  },
+  {
+    "id": "points-10",
+    "audioPayloadSha256": "da2a1c34665cdb41752f8488e0becdea8d0a257ca85da0d26146903064e6f8a7",
+    "ssimSample5to6seconds": "0.990719"
+  },
+  {
+    "id": "points-7",
+    "audioPayloadSha256": "2fd1b3d39fc95ec68fe173fa8e15de2fe72f336f220388d2837fe38c4382ee22",
+    "ssimSample5to6seconds": "0.993820"
+  }
+]

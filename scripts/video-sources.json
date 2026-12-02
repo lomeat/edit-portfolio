@@ -1,0 +1,27 @@
+[
+  {
+    "id": "design-move",
+    "source": "оскар - дизайн ход.mp4",
+    "output": "design-move.mp4"
+  },
+  {
+    "id": "developer-scam",
+    "source": "oskar - застройщик кидала.mp4",
+    "output": "developer-scam.mp4"
+  },
+  {
+    "id": "monorail",
+    "source": "вреоника монрельс.mp4",
+    "output": "monorail.mp4"
+  },
+  {
+    "id": "points-10",
+    "source": "точки рилс 10.mp4",
+    "output": "points-10.mp4"
+  },
+  {
+    "id": "points-7",
+    "source": "точки рилс 7.mp4",
+    "output": "points-7.mp4"
+  }
+]

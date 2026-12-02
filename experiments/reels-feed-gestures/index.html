@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пробник движения и звука ленты</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #171717; color: white; font: 14px system-ui; }
+  button { margin: 6px; }
+  #feed { position: relative; margin-inline: auto; width: min(96vw, 42vh); height: 66vh; overflow: clip; touch-action: none; user-select: none; background: #333; }
+  .slot { position: absolute; width: 100%; height: 100%; top: calc(var(--role) * 100%); pointer-events: none; }
+  #feed[data-moving] .slot { transform: translateY(calc(-1 * var(--offset))); }
+  video { display: block; width: 100%; height: 100%; object-fit: cover; background: #333; }
+  label { position: absolute; inset: auto auto 1rem 1rem; padding: 4px; background: #000a; }
+  pre { margin: 4px; max-height: 22vh; overflow: auto; white-space: pre-wrap; }
+</style>
+<button id="enable">Включить звук</button>
+<button id="warm">Включить звук и активировать соседний</button>
+<button id="delayed">Доводка после отпускания (6 с)</button>
+<button id="reset">Вернуть первый</button>
+<div id="feed" aria-label="Перетащите ленту вверх и обратно">
+  <div class="slot" style="--role: 0">
+    <video src="/videos/web/design-move.mp4" preload="auto" playsinline loop></video>
+    <label>Первый ролик</label>
+  </div>
+  <div class="slot" style="--role: 1">
+    <video src="/videos/web/developer-scam.mp4" preload="auto" playsinline loop></video>
+    <label>Второй ролик</label>
+  </div>
+</div>
+<output id="state"></output>
+<pre id="log"></pre>
+<script>
+  const feed = document.querySelector('#feed');
+  const videos = Array.from(feed.querySelectorAll('video'));
+  const state = document.querySelector('#state');
+  const log = document.querySelector('#log');
+  let active = 0;
+  let sound = false;
+  let position = 0;
+  let drag;
+  let timer;
+  let frame;
+
+  function report(message = '') {
+    const activation = navigator.userActivation?.isActive ?? 'n/a';
+    state.value = `${document.visibilityState}, activation: ${activation}, active: ${active}, offset: ${Math.round(position)} px of ${feed.clientHeight}. ${videos.map((video, slot) => `${slot}: t=${video.currentTime.toFixed(2)} ready=${video.readyState} paused=${video.paused} muted=${video.muted}`).join(' | ')}`;
+    if (message) log.textContent = `${message} (${state.value})\n${log.textContent}`.slice(0, 5500);
+  }
+
+  function select(index, reason) {
+    active = index;
+    videos.forEach((video, slot) => { if (slot !== index) video.pause(); });
+    const video = videos[index];
+    video.muted = !sound;
+    report(reason);
+    video.play().then(() => report(`play() fulfilled ${index}`)).catch(error => report(`play() rejected ${index}: ${error.name}`));
+  }
+
+  function show(offset, reason) {
+    const height = feed.clientHeight;
+    position = Math.max(0, Math.min(height, offset));
+    feed.style.setProperty('--offset', `${position}px`);
+    feed.toggleAttribute('data-moving', position !== 0);
+    const next = position === height / 2 ? active : Number(position > height / 2);
+    if (next !== active) select(next, reason);
+    report();
+  }
+
+  function stopMotion() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  }
+
+  function settle(destination) {
+    const from = position;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min(1, (now - start) / 400);
+      show(from + (destination - from) * progress, 'RAF crossed midpoint');
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  document.querySelector('#enable').onclick = () => { sound = true; select(active, 'sound enabled'); };
+  document.querySelector('#warm').onclick = () => {
+    sound = true;
+    const neighbor = 1 - active;
+    const candidate = videos[neighbor];
+    videos[active].pause();
+    candidate.muted = false;
+    candidate.play().then(() => {
+      candidate.pause();
+      report(`warm fulfilled ${neighbor}`);
+      select(active, 'resume after warm');
+    }).catch(error => { report(`warm rejected: ${error.name}`); select(active, 'resume after warm'); });
+  };
+  document.querySelector('#delayed').onclick = () => {
+    stopMotion();
+    show(0, 'reset before delayed settle');
+    timer = setTimeout(() => settle(feed.clientHeight), 6000);
+    report('delayed settle scheduled');
+  };
+  document.querySelector('#reset').onclick = () => { stopMotion(); show(0, 'reset'); };
+
+  feed.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    stopMotion();
+    drag = { startY: event.clientY, position };
+    feed.setPointerCapture(event.pointerId);
+  });
+  feed.addEventListener('pointermove', event => {
+    if (drag) show(drag.position + drag.startY - event.clientY, 'pointermove crossed midpoint');
+  });
+  feed.addEventListener('pointerup', () => {
+    if (!drag) return;
+    drag = undefined;
+    settle(position > feed.clientHeight / 2 ? feed.clientHeight : 0);
+  });
+  feed.addEventListener('pointercancel', () => { drag = undefined; settle(0); });
+
+  for (const [slot, video] of videos.entries()) {
+    for (const type of ['loadeddata', 'play', 'playing', 'pause', 'error']) {
+      video.addEventListener(type, () => report(`${type} ${slot}`));
+    }
+    video.addEventListener('timeupdate', () => report());
+  }
+  document.addEventListener('visibilitychange', () => report('visibilitychange'));
+  report(navigator.userAgent);
+</script>
+</html>

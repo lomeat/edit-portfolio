@@ -1,0 +1,12 @@
+<!doctype html><html><meta charset="utf-8"><title>Video experiment</title>
+<style>body{background:#111;color:#fff;font:16px sans-serif}video{height:70vh;max-width:100%;display:block}pre{white-space:pre-wrap}</style>
+<video id="video" autoplay muted loop playsinline src="/videos/web/points-7.mp4"></video>
+<button id="sound">Включить звук / запустить</button><button id="near">К стыку</button><pre id="log"></pre>
+<script>
+const v=document.querySelector('video');window.samples=[];
+const log=(type,data={})=>{samples.push({type,t:performance.now(),at:v.currentTime,...data});document.querySelector('pre').textContent=JSON.stringify(samples.slice(-12),null,2)};
+for(const e of ['playing','waiting','stalled','error','seeking','seeked','pause','canplay'])v.addEventListener(e,()=>log(e));
+let last=0;v.addEventListener('timeupdate',()=>{if(v.currentTime<last-1)log('wrap',{previous:last});last=v.currentTime});
+document.querySelector('#sound').onclick=()=>{v.muted=false;v.play().catch(e=>log('play-error',{message:e.message}))};
+document.querySelector('#near').onclick=()=>{v.currentTime=v.duration-1;v.play()};
+</script></html>

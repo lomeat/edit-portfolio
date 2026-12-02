@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка смены звука и отмены жеста</title>
+<style>
+  body { margin: 12px; color: white; background: #171717; font: 14px system-ui; }
+  p { margin: 8px 0; }
+  .layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  iframe { width: min(390px, 100vw - 24px); height: min(844px, 78vh); border: 0; }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 58ch; }
+</style>
+<p>Щёлкните по самому ролику для включения звука. Затем нажмите «Проверить».</p>
+<p><button id="run">Проверить</button> <output id="result">Ожидание запуска</output></p>
+<div class="layout">
+  <iframe id="preview" src="/" allow="autoplay" title="Лента портфолио"></iframe>
+  <pre id="log"></pre>
+</div>
+<script>
+  const preview = document.querySelector('#preview');
+  const result = document.querySelector('#result');
+  const log = document.querySelector('#log');
+  const run = document.querySelector('#run');
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function record(label, snapshot) {
+    log.textContent += `${label}\n${JSON.stringify(snapshot, null, 2)}\n\n`;
+  }
+
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  async function waitFor(test, message) {
+    const deadline = performance.now() + 4500;
+    while (!test()) {
+      check(performance.now() < deadline, message);
+      await sleep(18);
+    }
+  }
+
+  run.onclick = async () => {
+    run.disabled = true;
+    result.value = 'Выполняется';
+    log.textContent = '';
+    try {
+      const { contentWindow, contentDocument } = preview;
+      const feed = contentDocument.querySelector('main.feed');
+      check(feed, 'Лента ещё загружается');
+      check(feed.dataset.muted === 'false', 'Сначала включите звук кликом по ролику внутри ленты');
+      check(feed.dataset.moving === 'false', 'Дождитесь фиксации ролика');
+      const height = feed.getBoundingClientRect().height;
+      const slots = [...feed.querySelectorAll('.reel-slot')];
+      const origin = slots.find(slot => !slot.inert).querySelector('video');
+      const neighbor = slots.find(slot => slot.style.getPropertyValue('--slot-position') === '1').querySelector('video');
+      const initialId = feed.dataset.activeId;
+      const nextId = neighbor.closest('section').dataset.reelId;
+
+      function media(video) {
+        return { source: video.getAttribute('src'), time: Number(video.currentTime.toFixed(3)), paused: video.paused, muted: video.muted, ready: video.readyState };
+      }
+
+      function snapshot(label) {
+        record(label, {
+          activeId: feed.dataset.activeId, moving: feed.dataset.moving,
+          offset: feed.style.getPropertyValue('--feed-offset') || '0px', origin: media(origin), neighbor: media(neighbor),
+        });
+      }
+
+      function wheel(delta, deltaMode = 0, target = feed) {
+        target.dispatchEvent(new contentWindow.WheelEvent('wheel', { deltaY: delta, deltaMode, bubbles: true, cancelable: true }));
+      }
+
+      async function dragBy(distance) {
+        const steps = Math.ceil(Math.abs(distance) / 55);
+        for (let step = 0; step < steps; step++) {
+          wheel(distance / steps);
+          await sleep(19);
+        }
+      }
+
+      function onlyPlaying(active, inactive) {
+        return !active.paused && !active.muted && inactive.paused && feed.querySelectorAll('video').length === 3 &&
+          [...feed.querySelectorAll('video')].every(video => video === active || video.paused);
+      }
+
+      await waitFor(() => onlyPlaying(origin, neighbor) && origin.duration - origin.currentTime > 2, 'Исходный ролик должен воспроизводиться со звуком');
+      snapshot('Перед жестом');
+      await dragBy(height * .4);
+      snapshot('40%: исходный ещё доминирует');
+      check(onlyPlaying(origin, neighbor), 'На 40% звучит исходный ролик');
+      await dragBy(height * .2);
+      snapshot('60%: соседний доминирует');
+      check(feed.dataset.activeId === initialId && onlyPlaying(neighbor, origin), 'На 60% соседний звучит до фиксации');
+      const saved = origin.currentTime;
+      await dragBy(-height * .2);
+      snapshot('40% в обратную сторону');
+      check(onlyPlaying(origin, neighbor), 'После обратного пересечения порога снова звучит исходный');
+      check(origin.currentTime >= saved - .1 && origin.currentTime < saved + .35, 'Исходный продолжает с позиции паузы');
+      await waitFor(() => feed.dataset.moving === 'false', 'Не завершилась отмена движения');
+      snapshot('Отпускание после возврата ниже середины');
+      check(feed.dataset.activeId === initialId && origin.currentTime >= saved - .1, 'Отмена сохраняет ролик и его позицию');
+
+      wheel(1, 1);
+      await waitFor(() => feed.dataset.activeId === nextId && feed.dataset.moving === 'false' && onlyPlaying(neighbor, origin), 'Не завершился дискретный шаг колеса');
+      snapshot('Полностью перелистнули вперёд');
+      feed.dispatchEvent(new contentWindow.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+      await waitFor(() => feed.dataset.activeId === initialId && feed.dataset.moving === 'false' && onlyPlaying(origin, neighbor), 'Не завершился обратный переход');
+      snapshot('Вернулись после полной фиксации');
+      check(origin.currentTime < .7, 'После полного перехода возврат должен начать исходный ролик с начала');
+
+      // The browser can target the document as the video tiles move under a stationary cursor.
+      wheel(1, 1, contentDocument.body);
+      await waitFor(() => feed.dataset.activeId === nextId && feed.dataset.moving === 'false', 'Шаг колеса вне видеослота не дошёл до ленты');
+      wheel(-1, 1, contentDocument.body);
+      await waitFor(() => feed.dataset.activeId === initialId && feed.dataset.moving === 'false', 'Обратный шаг без движения курсора не дошёл до ленты');
+      result.value = 'Пройдено';
+    } catch (error) {
+      result.value = `Ошибка: ${error.message}`;
+    } finally {
+      run.disabled = false;
+    }
+  };
+</script>
+</html>

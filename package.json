@@ -1,0 +1,23 @@
+{
+  "name": "reels-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "prepare:videos": "node scripts/prepare-videos.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "vite": "6.3.5",
+    "typescript": "5.8.3",
+    "@types/react": "19.1.5",
+    "@types/react-dom": "19.1.5"
+  }
+}

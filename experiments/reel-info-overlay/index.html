@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пробник границ кадра и жестов</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #222; color: white; font: 16px system-ui; }
+  main { display: grid; place-items: center; height: 100dvh; touch-action: none; user-select: none; }
+  .frame { width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); background: #70635d; position: relative; }
+  @media (max-width: 600px) { .frame { width: 100vw; } }
+  .info { position: absolute; inset: auto 0 0; padding: 18px 12px 12px; background: linear-gradient(transparent, #0009); pointer-events: none; }
+  a { pointer-events: auto; color: white; }
+  output { position: absolute; top: 0; left: 0; background: #111; }
+</style>
+<main>
+  <div class="frame">
+    <div class="info">Мышб @lomeat <a href="#order" draggable="false">заказать</a><br>Название текущей работы</div>
+  </div>
+  <output></output>
+</main>
+<script>
+  const main = document.querySelector('main');
+  const link = document.querySelector('a');
+  const output = document.querySelector('output');
+  const frame = document.querySelector('.frame');
+  const info = document.querySelector('.info');
+  let start;
+  let suppressClick = false;
+  let swipes = 0;
+  let taps = 0;
+  const report = () => {
+    const frameBox = frame.getBoundingClientRect();
+    const infoBox = info.getBoundingClientRect();
+    output.textContent = `Ссылка: ${taps}, свайпы: ${swipes}. Кадр: ${Math.round(frameBox.width)}×${Math.round(frameBox.height)}, совпадение краёв: ${frameBox.bottom === infoBox.bottom}, высота блока: ${Math.round(infoBox.height)}.`;
+  };
+  main.addEventListener('pointerdown', event => {
+    start = event.clientY;
+    suppressClick = false;
+    (event.target.closest('a') ?? main).setPointerCapture(event.pointerId);
+  });
+  main.addEventListener('pointerup', event => {
+    if (Math.abs(event.clientY - start) <= 48) return;
+    suppressClick = true;
+    swipes++;
+    report();
+  });
+  link.addEventListener('click', event => {
+    if (event.detail > 0 && suppressClick) {
+      suppressClick = false;
+      event.preventDefault();
+      return;
+    }
+    taps++;
+    report();
+  });
+  addEventListener('resize', report);
+  report();
+</script>
+</html>

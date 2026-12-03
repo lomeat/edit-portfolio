@@ -23,7 +23,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
   const [, refreshCache] = useState(0);
   const count = reels.length;
-  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents } =
+  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, setReading, videoEvents } =
     useFeedPlayback(initialUrl.current, reels[0]?.src);
 
   const prefetch = useCallback((index: number) => {
@@ -81,7 +81,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
 
   if (!count) return <main className="empty" role="status">Пока нет видео</main>;
 
-  return <div className="reel-layout" data-description-open={descriptionOpen}>
+  return <div className="reel-layout">
     <main
       className="feed"
       ref={container}
@@ -159,12 +159,13 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   onClick={event => {
                     if ((event.detail > 0 && consumeClick()) || isMoving()) return;
                     descriptionTrigger.current = event.currentTarget;
+                    setReading(true);
                     setDescriptionOpen(true);
                   }}
                 >
                   <span className="reel-info__title">{reel.title}</span>
                   <span className="reel-info__excerpt">
-                    {reel.description}
+                    Что сделал — {reel.summary}
                   </span>
                   <span className="reel-info__more">читать дальше...</span>
                 </button>
@@ -184,6 +185,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       open={descriptionOpen}
       onClose={() => {
         setDescriptionOpen(false);
+        setReading(false);
         descriptionTrigger.current?.focus({ preventScroll: true });
         descriptionTrigger.current = null;
       }}

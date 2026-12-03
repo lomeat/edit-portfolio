@@ -1,5 +1,6 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { PointerEvent } from 'react';
+import { compiler } from 'markdown-to-jsx';
 import type { Reel } from '../../types/reel';
 import { moveDescription } from './descriptionScroll.mjs';
 
@@ -29,6 +30,10 @@ export function DescriptionSheet({ reel, open, onClose }: {
   const backdropPressed = useRef(false);
   const dragged = useRef(false);
   const titleId = useId();
+  const content = useMemo(() => compiler(reel.descriptionMarkdown, {
+    disableParsingRawHTML: true,
+    forceBlock: true,
+  }), [reel.descriptionMarkdown]);
 
   useLayoutEffect(() => {
     if (!open || !dialog.current || dialog.current.open || !body.current) return;
@@ -44,9 +49,10 @@ export function DescriptionSheet({ reel, open, onClose }: {
     if (!event.isPrimary || event.button !== 0 || drag.current || !(event.target instanceof Element)) return;
     cancelAnimationFrame(glide.current);
     const fromHeader = Boolean(header.current?.contains(event.target) && !event.target.closest('button'));
-    const fromBody = event.pointerType !== 'mouse' && body.current?.contains(event.target);
+    const fromBody = body.current?.contains(event.target);
     if (!fromHeader && !fromBody) return;
-    if (fromHeader) event.currentTarget.setPointerCapture(event.pointerId);
+    // Keep tracking outside the sheet and let an undragged press click its original target.
+    event.target.setPointerCapture(event.pointerId);
     drag.current = {
       id: event.pointerId,
       fromHeader,
@@ -129,7 +135,7 @@ export function DescriptionSheet({ reel, open, onClose }: {
     className="reel-description"
     ref={dialog}
     aria-labelledby={titleId}
-    onPointerDown={event => {
+    onPointerDownCapture={event => {
       if (!event.isPrimary) return;
       dragged.current = false;
       backdropPressed.current = event.target === event.currentTarget;
@@ -154,8 +160,11 @@ export function DescriptionSheet({ reel, open, onClose }: {
       onPointerUp={event => finishDrag(event, false)}
       onPointerCancel={event => finishDrag(event, true)}
       onLostPointerCapture={event => {
-        if (event.target === event.currentTarget) finishDrag(event, true);
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) finishDrag(event, true);
       }}
+      onCopy={event => event.preventDefault()}
+      onContextMenu={event => event.preventDefault()}
+      onDragStart={event => event.preventDefault()}
       onClickCapture={event => {
         if (!dragged.current || event.detail === 0) return;
         event.preventDefault();
@@ -174,11 +183,9 @@ export function DescriptionSheet({ reel, open, onClose }: {
         aria-label="Полное описание работы"
         onWheel={() => cancelAnimationFrame(glide.current)}
       >
-        <p>{reel.description}</p>
-        <h3>Что было сделано</h3>
-        <ul>
-          {reel.steps.map(step => <li key={step.title}><strong>{step.title}.</strong> {step.detail}</li>)}
-        </ul>
+        {content}
+      </div>
+      <footer className="reel-description__footer">
         <a
           className="reel-description__order"
           href="https://t.me/lomeat"
@@ -188,7 +195,7 @@ export function DescriptionSheet({ reel, open, onClose }: {
         >
           Заказать монтаж
         </a>
-      </div>
+      </footer>
     </article>
   </dialog>;
 }

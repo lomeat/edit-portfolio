@@ -21,9 +21,11 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
   const [audio] = useState(createFeedAudio);
   const activeMedia = useRef(initialMedia);
   const audioWindow = useRef<readonly string[]>([]);
+  const reading = useRef(false);
+  const resumeAfterReading = useRef(false);
 
   const syncAudio = useCallback((video: HTMLVideoElement) => {
-    if (!document.hidden && activeMedia.current) void audio.sync(activeMedia.current, video);
+    if (!reading.current && !document.hidden && activeMedia.current) void audio.sync(activeMedia.current, video);
   }, [audio]);
 
   const prepareAudio = useCallback((sources: readonly string[]) => {
@@ -75,7 +77,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     video.muted = true;
     setNotice('');
     setLoading(false);
-    if (document.hidden) return;
+    if (reading.current || document.hidden) return;
 
     if (video.error) {
       setNotice(VIDEO_FAILED);
@@ -95,7 +97,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     if (audioDebugEnabled) audioTrace('play-call', `${Math.round(performance.now() - started)}ms`);
     request.then(() => {
       if (audioDebugEnabled && version === playVersion.current) audioTrace('play-ok', `${Math.round(performance.now() - started)}ms`);
-      if (!alive.current || videos.current[slot] !== video || activeSlot.current !== slot || document.hidden) {
+      if (!alive.current || videos.current[slot] !== video || activeSlot.current !== slot || reading.current || document.hidden) {
         video.pause();
       } else if (version === playVersion.current) {
         syncAudio(video);
@@ -108,6 +110,18 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     });
   }, [audio, pauseExcept, prepare, syncAudio]);
 
+  const resumeActive = useCallback(() => {
+    const source = activeSource.current;
+    if (reading.current || document.hidden || !source) return;
+    activate(activeSlot.current, source, false);
+    if (!mutedRef.current) {
+      void audio.enable(true).then(() => {
+        const active = videos.current[activeSlot.current];
+        if (active) syncAudio(active);
+      }).catch(() => {});
+    }
+  }, [activate, audio, syncAudio]);
+
   useEffect(() => {
     alive.current = true;
     if (initialSource) activate(0, initialSource, false);
@@ -117,14 +131,10 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
         ++playVersion.current;
         audio.stop();
         pauseExcept();
-      } else if (activeSource.current) {
-        activate(activeSlot.current, activeSource.current, false);
-        if (!mutedRef.current) {
-          void audio.enable(true).then(() => {
-            const active = videos.current[activeSlot.current];
-            if (active) syncAudio(active);
-          }).catch(() => {});
-        }
+      } else if (reading.current) {
+        resumeAfterReading.current = Boolean(activeSource.current);
+      } else {
+        resumeActive();
       }
     };
 
@@ -136,12 +146,12 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       pauseExcept();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [activate, audio, initialSource, pauseExcept, syncAudio]);
+  }, [activate, audio, initialSource, pauseExcept, resumeActive]);
 
   const toggleSound = useCallback(() => {
     const slot = activeSlot.current;
     const source = activeSource.current;
-    if (!source) return;
+    if (reading.current || !source) return;
     const video = videos.current[slot];
     // A click after blocked autoplay starts playback with sound.
     const nextMuted = video?.paused ? false : !mutedRef.current;
@@ -162,6 +172,20 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     if (video?.paused) activate(slot, source, false);
     else setNotice('');
   }, [activate, audio, syncAudio]);
+
+  const setReading = useCallback((open: boolean) => {
+    if (reading.current === open) return;
+    reading.current = open;
+    if (open) {
+      resumeAfterReading.current = videos.current[activeSlot.current]?.paused === false;
+      ++playVersion.current;
+      audio.stop();
+      pauseExcept();
+    } else if (resumeAfterReading.current) {
+      resumeAfterReading.current = false;
+      resumeActive();
+    }
+  }, [audio, pauseExcept, resumeActive]);
 
   const videoEvents = (slot: number) => {
     const isActive = ({ currentTarget }: SyntheticEvent<HTMLVideoElement>) => (
@@ -202,5 +226,5 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     };
   };
 
-  return { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents };
+  return { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, setReading, videoEvents };
 }

@@ -155,7 +155,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   type="button"
                   className="reel-info__preview"
                   aria-haspopup="dialog"
-                  aria-label={`Описание работы «${reel.title}»`}
+                  aria-label={`${reel.title} — Что было сделано`}
                   onClick={event => {
                     if ((event.detail > 0 && consumeClick()) || isMoving()) return;
                     descriptionTrigger.current = event.currentTarget;
@@ -163,10 +163,11 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                     setDescriptionOpen(true);
                   }}
                 >
-                  <span className="reel-info__title">{reel.title}</span>
-                  <span className="reel-info__excerpt">
-                    Что сделал — {reel.summary}
+                  <span className="reel-info__heading">
+                    <span className="reel-info__title">{reel.title}</span>
+                    <span className="reel-info__label">Что было сделано</span>
                   </span>
+                  <span className="reel-info__excerpt">{reel.summary}</span>
                   <span className="reel-info__more">читать дальше...</span>
                 </button>
               </div>

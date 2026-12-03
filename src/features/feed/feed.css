@@ -138,14 +138,34 @@ video {
   text-shadow: inherit;
   cursor: pointer;
 }
-.reel-info__title {
-  display: block;
+.reel-info__heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 3px;
+}
+.reel-info__title {
+  min-width: 0;
   overflow: hidden;
   color: #eee;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.reel-info__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  color: var(--handle-color);
+  white-space: nowrap;
+}
+.reel-info__label::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .reel-info__excerpt {
   display: block;

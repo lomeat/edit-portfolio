@@ -12,7 +12,7 @@
   --sheet-height: min(60vh, 640px);
   --sheet-height: min(60dvh, 640px);
   --description-duration: 220ms;
-  --description-easing: cubic-bezier(.2, .75, .25, 1);
+  --description-easing: cubic-bezier(.25, .6, .35, 1);
 }
 .feed {
   width: 100%;
@@ -203,14 +203,15 @@ video {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overflow: clip;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: display var(--description-duration) allow-discrete, overlay var(--description-duration) allow-discrete;
+  transition: background-color var(--description-duration) var(--description-easing);
 }
-.reel-description:not([open]) { pointer-events: none; }
-.reel-description::backdrop { background: rgb(0 0 0 / 46%); }
+.reel-description[data-visible] { background-color: rgb(0 0 0 / 46%); }
+.reel-description::backdrop { background: transparent; }
 .reel-description__sheet {
   position: absolute;
   inset: auto 0 0;
@@ -232,13 +233,11 @@ video {
   transform: translateY(100%);
   transition: transform var(--description-duration) var(--description-easing);
 }
-.reel-description[open] .reel-description__sheet {
+.reel-description[data-visible] .reel-description__sheet {
   transform: translateY(var(--sheet-pull, 0px));
 }
-.reel-description[open] .reel-description__sheet[data-dragging] { transition: none; }
-@starting-style {
-  .reel-description[open] .reel-description__sheet { transform: translateY(100%); }
-}
+.reel-description__sheet[data-dragging] { transition: none; }
+.reel-description[data-closing] .reel-description__sheet { pointer-events: none; }
 .reel-description__header {
   display: flex;
   align-items: center;

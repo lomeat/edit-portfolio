@@ -28,6 +28,7 @@ export function DescriptionSheet({ reel, open, onClose }: {
   const header = useRef<HTMLElement>(null);
   const drag = useRef<Drag | null>(null);
   const glide = useRef(0);
+  const closing = useRef(false);
   const backdropPressed = useRef(false);
   const dragged = useRef(false);
   const titleId = useId();
@@ -37,17 +38,43 @@ export function DescriptionSheet({ reel, open, onClose }: {
   );
 
   useLayoutEffect(() => {
-    if (!open || !dialog.current || dialog.current.open || !body.current) return;
+    const element = dialog.current;
+    const panel = sheet.current;
+    if (!open || !element || element.open || !panel || !body.current) return;
     dragged.current = false;
     backdropPressed.current = false;
-    dialog.current.showModal();
+    element.showModal();
     body.current.scrollTop = 0;
+    // Resolve the offscreen position before starting the visible transition.
+    panel.getBoundingClientRect();
+    element.dataset.visible = '';
   }, [open]);
 
   useLayoutEffect(() => () => cancelAnimationFrame(glide.current), []);
 
+  const requestClose = () => {
+    const element = dialog.current;
+    const panel = sheet.current;
+    if (!element?.open || !panel || closing.current) return;
+    closing.current = true;
+    drag.current = null;
+    cancelAnimationFrame(glide.current);
+
+    // Commit the last pointer position so a drag can continue directly into the exit.
+    panel.getBoundingClientRect();
+    panel.removeAttribute('data-dragging');
+    element.removeAttribute('data-visible');
+    element.dataset.closing = '';
+    const animations = [...panel.getAnimations(), ...element.getAnimations()];
+    const close = () => {
+      if (closing.current && element.open) element.close();
+    };
+    if (animations.length) void Promise.allSettled(animations.map(animation => animation.finished)).then(close);
+    else close();
+  };
+
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if (!event.isPrimary || event.button !== 0 || drag.current || !(event.target instanceof Element)) return;
+    if (closing.current || !event.isPrimary || event.button !== 0 || drag.current || !(event.target instanceof Element)) return;
     cancelAnimationFrame(glide.current);
     const fromHeader = Boolean(header.current?.contains(event.target) && !event.target.closest('button'));
     const fromBody = body.current?.contains(event.target);
@@ -105,15 +132,15 @@ export function DescriptionSheet({ reel, open, onClose }: {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
+
+    const velocity = event.timeStamp - current.lastTime < 70 ? current.velocity : 0;
+    if (!cancelled && current.active && (current.pull >= 76 || (current.pull >= 28 && velocity > 0.65))) {
+      requestClose();
+      return;
+    }
     delete event.currentTarget.dataset.dragging;
     event.currentTarget.style.removeProperty('--sheet-pull');
     if (cancelled || !current.active) return;
-
-    const velocity = event.timeStamp - current.lastTime < 70 ? current.velocity : 0;
-    if (current.pull >= 76 || (current.pull >= 28 && velocity > 0.65)) {
-      dialog.current?.close();
-      return;
-    }
 
     const scroller = body.current;
     if (current.fromHeader || current.pull > 0 || !scroller || Math.abs(velocity) < 0.2) return;
@@ -142,12 +169,19 @@ export function DescriptionSheet({ reel, open, onClose }: {
       backdropPressed.current = event.target === event.currentTarget;
     }}
     onClick={event => {
-      if (backdropPressed.current && event.target === event.currentTarget) event.currentTarget.close();
+      if (backdropPressed.current && event.target === event.currentTarget) requestClose();
       backdropPressed.current = false;
     }}
-    onClose={() => {
+    onCancel={event => {
+      event.preventDefault();
+      requestClose();
+    }}
+    onClose={event => {
       cancelAnimationFrame(glide.current);
       drag.current = null;
+      closing.current = false;
+      event.currentTarget.removeAttribute('data-visible');
+      event.currentTarget.removeAttribute('data-closing');
       sheet.current?.removeAttribute('data-dragging');
       sheet.current?.style.removeProperty('--sheet-pull');
       onClose();
@@ -174,7 +208,7 @@ export function DescriptionSheet({ reel, open, onClose }: {
     >
       <header ref={header} className="reel-description__header">
         <h2 id={titleId}>{reel.title}</h2>
-        <button type="button" className="reel-description__close" aria-label="Закрыть описание" onClick={() => dialog.current?.close()}>×</button>
+        <button type="button" className="reel-description__close" aria-label="Закрыть описание" onClick={requestClose}>×</button>
       </header>
       <div
         ref={body}

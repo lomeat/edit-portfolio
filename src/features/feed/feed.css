@@ -119,21 +119,24 @@ video {
   cursor: pointer;
 }
 .reel-info__author-row:focus-visible,
-.reel-info__preview:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.reel-info__preview-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
 @media (hover: hover) {
   .reel-info__author-row:hover .reel-info__order { background: rgb(255 255 255 / 17%); }
 }
 .reel-info__preview {
+  position: relative;
+  margin: 10px 0 0;
+  font-size: var(--description-font-size);
+  line-height: var(--description-line-height);
+}
+.reel-info__preview-button {
   display: block;
   width: 100%;
-  margin: 10px 0 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: var(--description-font-size);
-  line-height: var(--description-line-height);
   text-align: left;
   text-shadow: inherit;
   cursor: pointer;
@@ -169,12 +172,25 @@ video {
 }
 .reel-info__excerpt {
   display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reel-info__excerpt:not(.reel-info__measure) {
+  max-height: calc(2em * var(--description-line-height));
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+.reel-info__measure {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+.reel-info__measure:not([data-suffix]) .reel-info__suffix { display: none; }
+.reel-info__suffix {
   white-space: nowrap;
+  overflow-wrap: normal;
 }
 .reel-info__more {
-  display: block;
   color: var(--handle-color);
 }
 .reel-description {

@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { PointerEvent } from 'react';
 import { compiler } from 'markdown-to-jsx';
 import type { Reel } from '../../types/reel';
+import { descriptionMarkdownOptions } from './descriptionMarkdown';
 import { moveDescription } from './descriptionScroll.mjs';
 
 type Drag = {
@@ -30,10 +31,10 @@ export function DescriptionSheet({ reel, open, onClose }: {
   const backdropPressed = useRef(false);
   const dragged = useRef(false);
   const titleId = useId();
-  const content = useMemo(() => compiler(reel.descriptionMarkdown, {
-    disableParsingRawHTML: true,
-    forceBlock: true,
-  }), [reel.descriptionMarkdown]);
+  const content = useMemo(
+    () => compiler(reel.descriptionMarkdown, descriptionMarkdownOptions),
+    [reel.descriptionMarkdown],
+  );
 
   useLayoutEffect(() => {
     if (!open || !dialog.current || dialog.current.open || !body.current) return;

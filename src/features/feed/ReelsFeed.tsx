@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
 import { DescriptionSheet } from './DescriptionSheet';
+import { ReelDescriptionPreview } from './ReelDescriptionPreview';
+import { descriptionText } from './descriptionMarkdown';
 import { advance, slotRole, wrap } from './navigation.mjs';
 import { useFeedMotion } from './useFeedMotion';
 import { useFeedPlayback } from './useFeedPlayback';
@@ -23,6 +25,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
   const [, refreshCache] = useState(0);
   const count = reels.length;
+  const descriptions = useMemo(() => reels.map(reel => descriptionText(reel.descriptionMarkdown)), [reels]);
   const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, setReading, videoEvents } =
     useFeedPlayback(initialUrl.current, reels[0]?.src);
 
@@ -151,25 +154,16 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
                   <span className="reel-info__order">Заказать</span>
                 </a>
-                <button
-                  type="button"
-                  className="reel-info__preview"
-                  aria-haspopup="dialog"
-                  aria-label={`${reel.title} — Что было сделано`}
-                  onClick={event => {
+                <ReelDescriptionPreview
+                  title={reel.title}
+                  text={descriptions[index]}
+                  onOpen={event => {
                     if ((event.detail > 0 && consumeClick()) || isMoving()) return;
                     descriptionTrigger.current = event.currentTarget;
                     setReading(true);
                     setDescriptionOpen(true);
                   }}
-                >
-                  <span className="reel-info__heading">
-                    <span className="reel-info__title">{reel.title}</span>
-                    <span className="reel-info__label">Что было сделано</span>
-                  </span>
-                  <span className="reel-info__excerpt">{reel.summary}</span>
-                  <span className="reel-info__more">читать дальше...</span>
-                </button>
+                />
               </div>
             </div>
           </section>
@@ -187,7 +181,8 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       onClose={() => {
         setDescriptionOpen(false);
         setReading(false);
-        descriptionTrigger.current?.focus({ preventScroll: true });
+        const trigger = descriptionTrigger.current;
+        (trigger?.isConnected ? trigger : container.current)?.focus({ preventScroll: true });
         descriptionTrigger.current = null;
       }}
     />

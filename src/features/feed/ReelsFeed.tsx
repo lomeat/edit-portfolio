@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
@@ -13,6 +13,11 @@ const avatarUrl = new URL('./lomeat-avatar.jpg', import.meta.url).href;
 /** Three stable media elements rotate positions, without remounting the playing one. */
 export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const [position, setPosition] = useState({ index: 0, centerSlot: 0 });
+  const [description, setDescription] = useState<Reel | null>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const descriptionTrigger = useRef<HTMLButtonElement>(null);
+  const backdropPressed = useRef(false);
+  const sheetId = useId();
   const positionRef = useRef(position);
   const container = useRef<HTMLElement>(null);
   const playedInGesture = useRef(new Set([position.centerSlot]));
@@ -20,7 +25,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
   const [, refreshCache] = useState(0);
   const count = reels.length;
-  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents } =
+  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, setReading, videoEvents } =
     useFeedPlayback(initialUrl.current, reels[0]?.src);
 
   const prefetch = useCallback((index: number) => {
@@ -74,11 +79,15 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
     flushSync(() => setPosition(next));
   }, [count]);
 
-  const { pointerHandlers, consumeClick, isMoving } = useFeedMotion(container, count > 1, { onOffset, onSettle });
+  const { pointerHandlers, consumeClick, isMoving } = useFeedMotion(container, count > 1 && !description, { onOffset, onSettle });
+
+  useLayoutEffect(() => {
+    if (description && sheet.current && !sheet.current.open) sheet.current.showModal();
+  }, [description]);
 
   if (!count) return <main className="empty" role="status">Пока нет видео</main>;
 
-  return (
+  return <>
     <main
       className="feed"
       ref={container}
@@ -132,25 +141,39 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                 draggable={false}
               />
               <div className="reel-info" onClick={event => event.stopPropagation()}>
-                <div className="reel-info__author-row">
+                <a
+                  className="reel-info__author-row"
+                  href="https://t.me/lomeat"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  onClick={event => {
+                    if ((event.detail > 0 && consumeClick()) || isMoving()) event.preventDefault();
+                  }}
+                >
                   <span className="reel-info__avatar">
                     <img src={avatarUrl} alt="" draggable={false} />
                   </span>
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
-                  <a
-                    className="reel-info__order"
-                    href="https://t.me/lomeat"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    draggable={false}
-                    onClick={event => {
-                      if ((event.detail > 0 && consumeClick()) || isMoving()) event.preventDefault();
-                    }}
-                  >
-                    Заказать
-                  </a>
-                </div>
-                <p className="reel-info__title">{reel.title}</p>
+                  <span className="reel-info__order">Заказать</span>
+                </a>
+                <button
+                  type="button"
+                  className="reel-info__preview"
+                  aria-haspopup="dialog"
+                  aria-label={`Описание работы «${reel.title}»`}
+                  onClick={event => {
+                    if ((event.detail > 0 && consumeClick()) || isMoving()) return;
+                    descriptionTrigger.current = event.currentTarget;
+                    setReading(true);
+                    setDescription(reel);
+                  }}
+                >
+                  <span className="reel-info__title">{reel.title}</span>
+                  <span className="reel-info__excerpt">
+                    {reel.description} Что было сделано: {reel.steps.map(step => step.title.toLowerCase()).join(', ')}.
+                  </span>
+                </button>
               </div>
             </div>
           </section>
@@ -162,5 +185,35 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
         </div>
       )}
     </main>
-  );
+    <dialog
+      className="reel-description"
+      ref={sheet}
+      aria-labelledby={sheetId}
+      onPointerDown={event => { backdropPressed.current = event.target === event.currentTarget; }}
+      onClick={event => {
+        if (backdropPressed.current && event.target === event.currentTarget) event.currentTarget.close();
+        backdropPressed.current = false;
+      }}
+      onClose={() => {
+        setDescription(null);
+        setReading(false);
+        descriptionTrigger.current?.focus({ preventScroll: true });
+        descriptionTrigger.current = null;
+      }}
+    >
+      {description && <article className="reel-description__sheet">
+        <header className="reel-description__header">
+          <h2 id={sheetId}>{description.title}</h2>
+          <button type="button" className="reel-description__close" aria-label="Закрыть описание" onClick={() => sheet.current?.close()}>×</button>
+        </header>
+        <div className="reel-description__body" tabIndex={0} role="region" aria-label="Полное описание работы">
+          <p>{description.description}</p>
+          <h3>Что было сделано</h3>
+          <ul>
+            {description.steps.map(step => <li key={step.title}><strong>{step.title}.</strong> {step.detail}</li>)}
+          </ul>
+        </div>
+      </article>}
+    </dialog>
+  </>;
 }

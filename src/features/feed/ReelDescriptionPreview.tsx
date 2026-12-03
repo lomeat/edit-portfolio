@@ -59,7 +59,7 @@ export function ReelDescriptionPreview({ title, text, onOpen }: {
   const details = <>
     <span className="reel-info__heading">
       <span className="reel-info__title">{title}</span>
-      <span className="reel-info__label">{label}</span>
+      {text && <span className="reel-info__label">{label}</span>}
     </span>
     {text && <span className="reel-info__excerpt">
       <span>{result.text}</span>{result.truncated && <ReadMore />}

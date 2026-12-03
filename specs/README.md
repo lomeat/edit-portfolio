@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | [Первая версия: только лента](reels-feed-v1.md) | 2 | approved |
 | [Информация поверх ролика](reel-info-overlay.md) | 2 | approved |
-| [Описание работы и нижняя шторка](reel-description.md) | 3 | awaiting-approval |
+| [Описание работы и нижняя шторка](reel-description.md) | 3 | approved |
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | approved |
 | [Быстрая загрузка роликов](reels-video-loading.md) | 1 | awaiting-approval |
 

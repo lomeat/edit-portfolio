@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [Первая версия ленты](reels-feed-v1.md) | 1 | blocked: браузерная приёмка; код готов |
 | [Информация поверх ролика](reel-info-overlay.md) | 1 | completed |
-| [Описание работы и нижняя шторка](reel-description.md) | 1 | in-progress |
+| [Описание работы и нижняя шторка](reel-description.md) | 2 | in-progress |
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | blocked: проверка на физическом iPhone и тачпаде |
 
 ## Формат документа

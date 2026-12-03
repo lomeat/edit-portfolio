@@ -16,6 +16,8 @@
 
 [Полная роадмапа и статусы](docs/roadmap.md) · [Визуальная карта (PDF)](output/pdf/reels-portfolio-roadmap.pdf) · [Продолжение в новом чате](docs/handoff.md)
 
+test commit
+
 ## Запуск
 
 Из корня проекта:

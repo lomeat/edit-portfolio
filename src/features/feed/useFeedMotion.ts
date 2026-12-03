@@ -171,6 +171,17 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     event.preventDefault();
     if (drag) return;
+
+    // Some browsers report mouse detents in pixels, but retain the legacy tick count.
+    const ticks = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0;
+    const discreteStep = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || (ticks !== 0 && ticks % 120 === 0);
+    if (discreteStep && !wheel) {
+      if (destination !== null) return;
+      height = measure();
+      if (height) settle(directionOf(event.deltaY));
+      return;
+    }
+
     if (destination !== null) wheelLocked = true;
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(endWheel, WHEEL_QUIET);
@@ -180,7 +191,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     if (!wheel) {
       height = measure();
       if (!height) return;
-      if (event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || Math.abs(event.deltaY) >= 80) {
+      if (Math.abs(event.deltaY) >= 80) {
         wheelLocked = true;
         settle(directionOf(event.deltaY));
         return;

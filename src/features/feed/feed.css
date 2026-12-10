@@ -123,6 +123,51 @@ video {
 @media (hover: hover) {
   .reel-info__author-row:hover .reel-info__order { background: rgb(255 255 255 / 17%); }
 }
+.reel-tags {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.reel-tags__heading { color: #eee; }
+.reel-tags__title { font-weight: 400; }
+.reel-tags__dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 7px;
+  border-radius: 50%;
+  background: var(--handle-color);
+  vertical-align: middle;
+}
+.reel-tags__topics {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--handle-color);
+  font-size: 13px;
+}
+.reel-tags__topics li { display: inline-block; }
+.reel-tags__topics li + li { margin-left: 7px; }
+.reel-tags__work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  text-shadow: none;
+}
+.reel-tags__work li {
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 13%);
+  color: #eee;
+  font-size: 13px;
+  line-height: 1.4;
+}
 .reel-info__preview {
   position: relative;
   margin: 10px 0 0;

@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
-import { DescriptionSheet } from './DescriptionSheet';
-import { ReelDescriptionPreview } from './ReelDescriptionPreview';
-import { descriptionText } from './descriptionMarkdown';
+import { ReelTags } from './ReelTags';
 import { advance, slotRole, wrap } from './navigation.mjs';
 import { useFeedMotion } from './useFeedMotion';
 import { useFeedPlayback } from './useFeedPlayback';
@@ -16,8 +14,6 @@ const avatarUrl = new URL('./lomeat-avatar.jpg', import.meta.url).href;
 /** Three stable media elements rotate positions, without remounting the playing one. */
 export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const [position, setPosition] = useState({ index: 0, centerSlot: 0 });
-  const [descriptionOpen, setDescriptionOpen] = useState(false);
-  const descriptionTrigger = useRef<HTMLButtonElement>(null);
   const positionRef = useRef(position);
   const container = useRef<HTMLElement>(null);
   const playedInGesture = useRef(new Set([position.centerSlot]));
@@ -25,8 +21,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
   const [, refreshCache] = useState(0);
   const count = reels.length;
-  const descriptions = useMemo(() => reels.map(reel => descriptionText(reel.descriptionMarkdown)), [reels]);
-  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, setReading, videoEvents } =
+  const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents } =
     useFeedPlayback(initialUrl.current, reels[0]?.src);
 
   const prefetch = useCallback((index: number) => {
@@ -80,7 +75,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
     flushSync(() => setPosition(next));
   }, [count]);
 
-  const { pointerHandlers, consumeClick, isMoving } = useFeedMotion(container, count > 1 && !descriptionOpen, { onOffset, onSettle });
+  const { pointerHandlers, consumeClick, isMoving } = useFeedMotion(container, count > 1, { onOffset, onSettle });
 
   if (!count) return <main className="empty" role="status">Пока нет видео</main>;
 
@@ -154,16 +149,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
                   <span className="reel-info__order">Заказать монтаж</span>
                 </a>
-                <ReelDescriptionPreview
-                  title={reel.title}
-                  text={descriptions[index]}
-                  onOpen={event => {
-                    if ((event.detail > 0 && consumeClick()) || isMoving()) return;
-                    descriptionTrigger.current = event.currentTarget;
-                    setReading(true);
-                    setDescriptionOpen(true);
-                  }}
-                />
+                <ReelTags title={reel.title} topicTags={reel.topicTags} workTags={reel.workTags} />
               </div>
             </div>
           </section>
@@ -175,16 +161,5 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
         </div>
       )}
     </main>
-    <DescriptionSheet
-      reel={reels[position.index]}
-      open={descriptionOpen}
-      onClose={() => {
-        setDescriptionOpen(false);
-        setReading(false);
-        const trigger = descriptionTrigger.current;
-        (trigger?.isConnected ? trigger : container.current)?.focus({ preventScroll: true });
-        descriptionTrigger.current = null;
-      }}
-    />
   </div>;
 }

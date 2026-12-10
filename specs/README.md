@@ -13,6 +13,7 @@
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | approved |
 | [Быстрая загрузка роликов](reels-video-loading.md) | 1 | awaiting-approval |
 | [Звук в беззвучном режиме](reels-silent-mode.md) | 1 | approved |
+| [Темы и выполненные работы](reel-tags.md) | 1 | approved |
 
 ## Формат документа
 

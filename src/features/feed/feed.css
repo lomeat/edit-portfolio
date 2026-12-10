@@ -174,13 +174,13 @@ video {
   line-height: 1.4;
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='сложный'] {
-  background: rgb(150 28 36 / 40%);
+  background: rgb(173 48 56 / 58%);
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='средний'] {
-  background: rgb(129 94 18 / 40%);
+  background: rgb(165 124 29 / 58%);
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='простой'] {
-  background: rgb(26 92 48 / 40%);
+  background: rgb(46 123 70 / 58%);
 }
 .reel-info__preview {
   position: relative;

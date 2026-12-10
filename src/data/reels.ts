@@ -23,6 +23,7 @@ ${draftSteps}`,
   },
   {
     id: 'developer-scam',
+    difficulty: 'средний' as const,
     title: 'Оскар — Застройщик-кидала',
     categories: ['стройка', 'эксперт'],
     tags: ['Монтаж', 'Звук', 'Субтитры'],
@@ -32,6 +33,7 @@ ${draftSteps}`,
   },
   {
     id: 'monorail',
+    difficulty: 'простой' as const,
     title: 'Вероника — Монорельс',
     categories: ['город', 'путешествия'],
     tags: ['Монтаж', 'Цвет', 'Звук'],
@@ -41,10 +43,12 @@ ${draftSteps}`,
   },
   {
     id: 'points-10', title: 'Точки — Рилс 10', descriptionMarkdown: 'Монтаж под ритм музыки.',
+    difficulty: 'сложный' as const,
     categories: ['бизнес', 'рилс'], tags: ['Монтаж', 'Моушн', 'Звук'],
   },
   {
     id: 'points-7', title: 'Точки — Рилс 7', descriptionMarkdown: '',
+    difficulty: 'средний' as const,
     categories: ['бизнес', 'эксперт'], tags: ['Монтаж', 'Графика', 'Субтитры'],
   },
 ].map(reel => ({ ...reel, src: `/videos/web/${reel.id}.mp4` }));

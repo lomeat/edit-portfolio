@@ -14,6 +14,7 @@
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | blocked: проверка на физическом iPhone и тачпаде |
 | [Звук в беззвучном режиме](reels-silent-mode.md) | 1 | in-progress |
 | [Темы и выполненные работы](reel-tags.md) | 2 | in-progress |
+| [Заголовок портфолио](portfolio-header.md) | 1 | in-progress |
 
 ## Формат документа
 

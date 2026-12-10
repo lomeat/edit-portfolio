@@ -39,6 +39,26 @@
 .feed[data-offset-active='true'] .reel-slot {
   transform: translateY(var(--feed-offset, 0px));
 }
+.portfolio-header {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: min(100%, calc(100dvh * 9 / 16));
+  padding: calc(18px + env(safe-area-inset-top)) 20px 30px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgb(0 0 0 / 55%), transparent);
+  pointer-events: none;
+  text-align: center;
+}
+.portfolio-header h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
 .video-frame {
   width: calc(100vh * 9 / 16);
   width: calc(100dvh * 9 / 16);
@@ -419,7 +439,7 @@ video {
   text-shadow: 0 1px 5px #000;
 }
 @media (max-width: 600px), (hover: none) and (pointer: coarse) {
-  .video-frame, .reel-description__sheet {
+  .video-frame, .reel-description__sheet, .portfolio-header {
     width: 100%;
   }
   video { object-fit: cover; }

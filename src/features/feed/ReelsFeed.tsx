@@ -155,6 +155,9 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
           </section>
         );
       })}
+      <header className="portfolio-header">
+        <h1>Портфолио</h1>
+      </header>
       {notice ? <div className="notice" role="status">{notice}</div> : loading && (
         <div className="notice notice--loading" role="status" aria-label="МЫШБ @LOMEAT, видео загружается">
           МЫШБ<br />@LOMEAT

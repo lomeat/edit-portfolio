@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { Reel } from '../../types/reel';
 
 export function ReelTags({ title, categories = [], tags = [], difficulty }: {
@@ -6,15 +7,35 @@ export function ReelTags({ title, categories = [], tags = [], difficulty }: {
   tags?: readonly string[];
   difficulty?: Reel['difficulty'];
 }) {
+  const heading = useRef<HTMLDivElement>(null);
+  const categoryGroup = useRef<HTMLUListElement>(null);
+
+  useLayoutEffect(() => {
+    const row = heading.current;
+    const group = categoryGroup.current;
+    if (!row || !group) return;
+    const updateSeparator = () => {
+      const inline = group.getBoundingClientRect().left > row.getBoundingClientRect().left + 1;
+      group.toggleAttribute('data-inline', inline);
+    };
+    updateSeparator();
+    const observer = new ResizeObserver(updateSeparator);
+    observer.observe(row);
+    observer.observe(group);
+    if (row.firstElementChild) observer.observe(row.firstElementChild);
+    document.fonts.addEventListener('loadingdone', updateSeparator);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', updateSeparator);
+    };
+  }, [title, categories]);
+
   return <div className="reel-tags">
-    <div className="reel-tags__heading">
+    <div ref={heading} className="reel-tags__heading">
       <span className="reel-tags__title">{title}</span>
-      {categories.length > 0 && <>
-        <span className="reel-tags__dot" aria-hidden="true" />
-        <ul className="reel-tags__categories" aria-label="Категории ролика">
-          {categories.map(category => <li key={category}>{category.charAt(0).toLocaleUpperCase('ru') + category.slice(1)}</li>)}
-        </ul>
-      </>}
+      {categories.length > 0 && <ul ref={categoryGroup} className="reel-tags__categories" aria-label="Категории ролика">
+        {categories.map(category => <li key={category}>{category.charAt(0).toLocaleUpperCase('ru') + category.slice(1)}</li>)}
+      </ul>}
     </div>
     {(difficulty || tags.length > 0) && <ul className="reel-tags__work" aria-label="Сложность и выполненные работы">
       {difficulty && <li className="reel-tags__difficulty" data-difficulty={difficulty}>{difficulty}</li>}

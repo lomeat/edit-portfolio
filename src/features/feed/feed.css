@@ -129,33 +129,50 @@ video {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.reel-tags__heading { color: #eee; }
-.reel-tags__title { font-weight: 400; }
-.reel-tags__dot {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin: 0 7px;
-  border-radius: 50%;
-  background: var(--handle-color);
-  vertical-align: middle;
+.reel-tags__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  color: #eee;
+}
+.reel-tags__title {
+  max-width: 100%;
+  font-weight: 400;
 }
 .reel-tags__categories {
-  display: inline;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
   color: #eee;
   font-size: 13px;
 }
+.reel-tags__categories[data-inline]::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--handle-color);
+  transform: translateY(-50%);
+}
 .reel-tags__categories li {
-  display: inline-block;
+  flex: none;
+  max-width: 100%;
   padding: 3px 12px;
   border: 1px solid rgb(255 255 255 / 42%);
   border-radius: 999px;
   background: rgb(0 0 0 / 16%);
 }
-.reel-tags__categories li + li { margin-left: 6px; }
 .reel-tags__work {
   display: flex;
   flex-wrap: wrap;

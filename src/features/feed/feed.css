@@ -60,6 +60,57 @@
   line-height: 1.25;
   text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
 }
+.portfolio-header__sound {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.portfolio-header__sound svg { width: 24px; height: 24px; }
+.portfolio-header__sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sound-prompt {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 40px);
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
+  pointer-events: none;
+  transition: opacity 180ms ease-out, visibility 0s;
+}
+.sound-prompt[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease-out, visibility 0s 180ms;
+}
+.sound-prompt__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+}
+.sound-prompt__icon svg { width: 30px; height: 30px; }
 .video-frame {
   width: calc(100vh * 9 / 16);
   width: calc(100dvh * 9 / 16);
@@ -416,6 +467,7 @@ video {
 }
 @media (prefers-reduced-motion: reduce) {
   .reel-layout { --description-duration: 0ms; }
+  .sound-prompt, .sound-prompt[data-hidden='true'] { transition: none; }
 }
 .feed:focus-visible { outline: 1px solid #777; outline-offset: -2px; }
 .notice {

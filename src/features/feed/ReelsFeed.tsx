@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
 import { ReelTags } from './ReelTags';
+import { SoundIcon } from './SoundIcon';
 import { advance, slotRole, wrap } from './navigation.mjs';
 import { useFeedMotion } from './useFeedMotion';
 import { useFeedPlayback } from './useFeedPlayback';
@@ -14,6 +15,7 @@ const avatarUrl = new URL('./lomeat-avatar.jpg', import.meta.url).href;
 /** Three stable media elements rotate positions, without remounting the playing one. */
 export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const [position, setPosition] = useState({ index: 0, centerSlot: 0 });
+  const [soundPromptDismissed, setSoundPromptDismissed] = useState(false);
   const positionRef = useRef(position);
   const container = useRef<HTMLElement>(null);
   const playedInGesture = useRef(new Set([position.centerSlot]));
@@ -77,6 +79,13 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
 
   const { pointerHandlers, consumeClick, isMoving } = useFeedMotion(container, count > 1, { onOffset, onSettle });
 
+  const toggleSoundFromInput = (clickDetail = 0) => {
+    if ((clickDetail > 0 && consumeClick()) || isMoving()) return;
+    setSoundPromptDismissed(true);
+    toggleSound();
+  };
+  const soundPromptHidden = soundPromptDismissed || loading || Boolean(notice);
+
   if (!count) return <main className="empty" role="status">Пока нет видео</main>;
 
   return <div className="reel-layout">
@@ -87,14 +96,11 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       aria-label="Лента работ. Листайте вверх и вниз. Нажмите на видео для звука."
       data-active-id={reels[position.index]?.id}
       data-muted={muted}
-      onClick={event => {
-        if (event.detail > 0 && consumeClick()) return;
-        if (!isMoving()) toggleSound();
-      }}
+      onClick={event => toggleSoundFromInput(event.detail)}
       onKeyDown={event => {
         if (event.target === event.currentTarget && (event.key === ' ' || event.key === 'Enter')) {
           event.preventDefault();
-          if (!isMoving()) toggleSound();
+          toggleSoundFromInput();
         }
       }}
       {...pointerHandlers}
@@ -156,8 +162,24 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
         );
       })}
       <header className="portfolio-header">
+        <button
+          type="button"
+          className="portfolio-header__sound"
+          aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+          aria-pressed={!muted}
+          onClick={event => {
+            event.stopPropagation();
+            toggleSoundFromInput(event.detail);
+          }}
+        >
+          <SoundIcon muted={muted} />
+        </button>
         <h1>Портфолио</h1>
       </header>
+      <div className="sound-prompt" data-hidden={soundPromptHidden} aria-hidden={soundPromptHidden}>
+        <span className="sound-prompt__icon"><SoundIcon muted /></span>
+        <span>Коснись, чтобы включить звук</span>
+      </div>
       {notice ? <div className="notice" role="status">{notice}</div> : loading && (
         <div className="notice notice--loading" role="status" aria-label="МЫШБ @LOMEAT, видео загружается">
           МЫШБ<br />@LOMEAT

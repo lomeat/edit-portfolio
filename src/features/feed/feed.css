@@ -169,21 +169,18 @@ video {
   padding: 4px 10px;
   border-radius: 999px;
   background: rgb(255 255 255 / 10%);
-  color: #eee;
+  color: #fff;
   font-size: 13px;
   line-height: 1.4;
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='сложный'] {
-  background: #ad3038;
-  color: #fff;
+  background: rgb(150 28 36 / 40%);
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='средний'] {
-  background: #e4c45c;
-  color: #241e0d;
+  background: rgb(129 94 18 / 40%);
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='простой'] {
-  background: #72b889;
-  color: #102719;
+  background: rgb(26 92 48 / 40%);
 }
 .reel-info__preview {
   position: relative;

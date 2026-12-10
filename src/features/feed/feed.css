@@ -63,7 +63,7 @@
 .portfolio-header__sound {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top));
-  left: max(8px, env(safe-area-inset-left));
+  left: calc(12px + env(safe-area-inset-left));
   display: grid;
   place-items: center;
   width: 44px;
@@ -111,6 +111,11 @@
   background: rgb(0 0 0 / 45%);
 }
 .sound-prompt__icon svg { width: 30px; height: 30px; }
+.sound-prompt__text {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 55%);
+}
 .video-frame {
   width: calc(100vh * 9 / 16);
   width: calc(100dvh * 9 / 16);

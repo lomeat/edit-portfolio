@@ -178,7 +178,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       </header>
       <div className="sound-prompt" data-hidden={soundPromptHidden} aria-hidden={soundPromptHidden}>
         <span className="sound-prompt__icon"><SoundIcon muted /></span>
-        <span>Коснись, чтобы включить звук</span>
+        <span className="sound-prompt__text">Коснись, чтобы включить звук</span>
       </div>
       {notice ? <div className="notice" role="status">{notice}</div> : loading && (
         <div className="notice notice--loading" role="status" aria-label="МЫШБ @LOMEAT, видео загружается">

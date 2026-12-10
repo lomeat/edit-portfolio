@@ -12,6 +12,7 @@
 | [Информация поверх ролика](reel-info-overlay.md) | 1 | completed |
 | [Описание работы и нижняя шторка](reel-description.md) | 3 | in-progress |
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | blocked: проверка на физическом iPhone и тачпаде |
+| [Звук в беззвучном режиме](reels-silent-mode.md) | 1 | in-progress |
 
 ## Формат документа
 

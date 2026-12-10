@@ -1,9 +1,19 @@
 import { audioTrace } from './audioDebug';
 import { readAudio } from './videoCache';
 
+function setAudioSessionType(type: 'auto' | 'playback') {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session && session.type !== type) session.type = type;
+  } catch (error) {
+    audioTrace('audio-session-error', error instanceof Error ? error.name : 'unknown');
+  }
+}
+
 export function createFeedAudio() {
   let context: AudioContext | undefined;
   let enabled = false;
+  let enableRequest = 0;
   const pending = new Map<string, Promise<ArrayBuffer>>();
   const buffers = new Map<string, Promise<AudioBuffer>>();
   let playing: { node: AudioBufferSourceNode; video: HTMLVideoElement; offset: number; started: number } | undefined;
@@ -44,10 +54,24 @@ export function createFeedAudio() {
       }
     },
     async enable(value: boolean) {
+      const request = ++enableRequest;
       enabled = value;
-      if (!enabled) { stop(); return; }
-      context ??= new AudioContext();
-      await context.resume();
+      if (!enabled) {
+        stop();
+        setAudioSessionType('auto');
+        return;
+      }
+      setAudioSessionType('playback');
+      try {
+        context ??= new AudioContext();
+        await context.resume();
+      } catch (error) {
+        if (request !== enableRequest) return;
+        enabled = false;
+        stop();
+        setAudioSessionType('auto');
+        throw error;
+      }
     },
     stop,
     async sync(source: string, video: HTMLVideoElement) {

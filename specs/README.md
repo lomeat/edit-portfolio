@@ -12,6 +12,7 @@
 | [Описание работы и нижняя шторка](reel-description.md) | 7 | approved |
 | [Интерактивное перелистывание](reels-feed-gestures.md) | 1 | approved |
 | [Быстрая загрузка роликов](reels-video-loading.md) | 1 | awaiting-approval |
+| [Звук в беззвучном режиме](reels-silent-mode.md) | 1 | approved |
 
 ## Формат документа
 

@@ -1,0 +1,8 @@
+# Web Audio при включённом беззвучном режиме
+
+2026-12-10. [S1.3, этап 1](../../plans/reels-silent-mode.md), [AC-01/AC-03](../../specs/reels-silent-mode.md). Итог: confirmed для наличия штатного механизма WebKit, inconclusive для физического воспроизведения в текущей сборке.
+
+- **Documented.** По умолчанию WebKit может отнести Web Audio к системной категории ambient, которую глушит переключатель беззвучного режима. Audio Session API позволяет объявить звук мультимедиа через `navigator.audioSession.type = 'playback'`. [Обсуждение WebKit](https://bugs.webkit.org/show_bug.cgi?id=252746#c2), [решение WebKit](https://bugs.webkit.org/show_bug.cgi?id=237322#c6), [стандарт Audio Session](https://www.w3.org/TR/audio-session/#audio-session-types)
+- **Documented.** На Android громкость мультимедиа отделена от звонка. Это основание проверить текущее воспроизведение и ветку без Audio Session API. [Справка Android](https://support.google.com/android/answer/9082609)
+- **Observed в коде.** Ролик играет с `muted`. Тап вызывает `createFeedAudio().enable(true)` синхронно до ожидания промисов. Создание и возобновление `AudioContext` сосредоточены в одном модуле. Между кадрами и при свайпе используется `sync`, поэтому переключать категорию на каждом ролике не требуется.
+- **Observed в пробнике.** Node v24.6.0 на macOS 15.7.9. Проверка `node --test tests/feed-audio-session.test.mjs` до изменения обнаружила отсутствие категории. После интеграции подтверждены порядок `playback → AudioContext → resume`, возврат к `auto`, работа при отсутствующем или недоступном API и обработка отказа `resume`. Физический звук, свайпы и выход из вкладки этим тестом не измеряются.

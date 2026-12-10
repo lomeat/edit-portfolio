@@ -152,7 +152,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                     <img src={avatarUrl} alt="" draggable={false} />
                   </span>
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
-                  <span className="reel-info__order">Заказать</span>
+                  <span className="reel-info__order">Заказать монтаж</span>
                 </a>
                 <ReelDescriptionPreview
                   title={reel.title}

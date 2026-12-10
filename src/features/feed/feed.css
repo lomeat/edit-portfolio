@@ -140,16 +140,22 @@ video {
   background: var(--handle-color);
   vertical-align: middle;
 }
-.reel-tags__topics {
+.reel-tags__categories {
   display: inline;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--handle-color);
+  color: #eee;
   font-size: 13px;
 }
-.reel-tags__topics li { display: inline-block; }
-.reel-tags__topics li + li { margin-left: 7px; }
+.reel-tags__categories li {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 16%);
+}
+.reel-tags__categories li + li { margin-left: 6px; }
 .reel-tags__work {
   display: flex;
   flex-wrap: wrap;
@@ -161,12 +167,23 @@ video {
 }
 .reel-tags__work li {
   padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 15%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 13%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 10%);
   color: #eee;
   font-size: 13px;
   line-height: 1.4;
+}
+.reel-tags__work .reel-tags__difficulty[data-difficulty='сложный'] {
+  background: #ad3038;
+  color: #fff;
+}
+.reel-tags__work .reel-tags__difficulty[data-difficulty='средний'] {
+  background: #e4c45c;
+  color: #241e0d;
+}
+.reel-tags__work .reel-tags__difficulty[data-difficulty='простой'] {
+  background: #72b889;
+  color: #102719;
 }
 .reel-info__preview {
   position: relative;

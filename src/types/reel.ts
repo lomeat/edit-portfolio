@@ -3,6 +3,7 @@ export type Reel = {
   src: string;
   title: string;
   descriptionMarkdown: string;
-  topicTags?: readonly string[];
-  workTags?: readonly string[];
+  categories?: readonly string[];
+  tags?: readonly string[];
+  difficulty?: 'сложный' | 'средний' | 'простой';
 };

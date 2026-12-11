@@ -272,6 +272,7 @@ function Admin() {
   const baseRef = useRef<Portfolio | null>(null);
   const draftRef = useRef<Portfolio | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const titleSaveAfter = useRef(0);
   const inFlight = useRef(false);
   const synchronizing = useRef(false);
   const catalogPending = useRef(false);
@@ -296,7 +297,7 @@ function Admin() {
   }
   function scheduleSave(delay = 0) {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => { saveTimer.current = null; void saveCurrent(); }, delay);
+    saveTimer.current = setTimeout(() => { saveTimer.current = null; void saveCurrent(); }, Math.max(delay, titleSaveAfter.current - Date.now()));
   }
   function applyServer(state: State) {
     const base = baseRef.current;
@@ -391,7 +392,7 @@ function Admin() {
         setNotice('Восстановлены изменения этой вкладки.');
       } else adopt(state);
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось загрузить список.'); }
-    finally { if (mounted.current) { operation(''); if (!blocked.current && isDirty()) scheduleSave(350); } }
+    finally { if (mounted.current) { operation(''); if (!blocked.current && isDirty()) scheduleSave(1000); } }
   }
   useEffect(() => {
     mounted.current = true;
@@ -429,7 +430,8 @@ function Admin() {
     if (!current || locked) return;
     publishDraft({ ...current, reels: current.reels.map(reel => reel.id === reelId ? { ...reel, ...patch } : reel) });
     setNotice('');
-    scheduleSave('title' in patch ? 350 : 0);
+    if ('title' in patch) titleSaveAfter.current = Date.now() + 1000;
+    scheduleSave();
   }
   function addOption(kind: keyof Options, value: string, reelId?: string) {
     const current = draftRef.current;

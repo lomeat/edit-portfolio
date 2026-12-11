@@ -641,7 +641,7 @@ function Admin() {
       <div><a className="brand" href="/" target="_blank" rel="noreferrer">Мышб <span>@lomeat</span></a><h1>Работы портфолио</h1></div>
       <div className="header-actions">
         <a className="preview-link" href="/" target="_blank" rel="noreferrer">Открыть портфолио ↗</a>
-        <span className="save-state" data-error={Boolean(saveError || invalidTitles)} aria-live="polite">{saveState}</span>
+        <span className="save-state" title={saveState} data-error={Boolean(saveError || invalidTitles)} aria-live="polite">{saveState}</span>
       </div>
     </header>
     <div className="messages" aria-live="polite">
@@ -670,8 +670,8 @@ function Admin() {
           </article>;
         })}
       </section>}
-      {notice && <p className="success" role="status">{notice}</p>}
     </div>
+    {notice && <p className="success admin-notice" role="status">{notice}</p>}
     <main className="content">
         <section className="import-panel">
           <div><h2>Добавить видео</h2><p className="muted">Выберите видео одним пакетом. После загрузки подготовьте веб-копии, затем настройте работы.</p></div>
@@ -680,7 +680,7 @@ function Admin() {
             <button type="button" disabled={locked || dirty || saving} onClick={() => fileInput.current?.click()}>{busy === 'uploading' ? 'Загрузка файлов…' : 'Выбрать видео'}</button>
             <button type="button" disabled={locked || dirty || saving || !data.media.some(media => !media.prepared)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
           </div>
-          {(dirty || saving) && <p className="muted import-note">{saveError ? 'Исправьте ошибку автосохранения перед добавлением файлов.' : invalidTitles ? 'Заполните пустые названия перед добавлением файлов.' : 'Изменения сохраняются автоматически — добавление файлов скоро станет доступно.'}</p>}
+          <p className="muted import-note">Настройки сохраняются автоматически. Добавление, подготовка и удаление видео доступны после завершения сохранения.</p>
           {uploadName && <p role="status">Загружается {uploadName}</p>}
           {uploads.length > 0 && <details><summary>Результат загрузки · {uploads.length}</summary><ul className="upload-results">{uploads.map((file, index) => <li key={index} className={file.error ? 'failed' : ''}>{file.name} — {file.error || 'загружен'}</li>)}</ul></details>}
           {(running || data.job.logs.length > 0 || data.job.error) && <details className="job" open={running}>
@@ -700,7 +700,6 @@ function Admin() {
         <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>
         <button className="quiet" disabled={locked} onClick={() => void syncCatalog()}>Обновить с диска</button>
       </section>
-      {deleteDisabledReason && <p className="delete-hint">Удаление видео недоступно: {deleteDisabledReason.charAt(0).toLocaleLowerCase('ru') + deleteDisabledReason.slice(1)}</p>}
       <section className="catalog" aria-label="Каталог работ">
         {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} deleteDisabledReason={deleteDisabledReason} deleting={deletingId === reel.id} onDelete={() => void deleteVideo(reel.id)} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
       </section>

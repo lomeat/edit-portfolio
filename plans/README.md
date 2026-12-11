@@ -26,6 +26,8 @@
 | [Заполненность карточек](admin-card-completeness.md) | 2 | implemented; user acceptance pending |
 | [Удаление видео](admin-delete-video.md) | 1 | implemented; user acceptance pending |
 
+| [Стабильная геометрия админки](admin-layout-stability.md) | 1 | implemented; user acceptance pending |
+
 ## Формат документа
 
 ```markdown

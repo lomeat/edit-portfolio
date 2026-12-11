@@ -1,5 +1,6 @@
 :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #f1f0ee; background: #121315; font-size: 15px; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 body { margin: 0; }
 button, input, select { font: inherit; }
 button, input, select { border: 1px solid #3c3e43; border-radius: 9px; }
@@ -21,17 +22,18 @@ h1 { font-size: 25px; letter-spacing: -.025em; font-weight: 650; }
 h2 { font-size: 18px; font-weight: 650; }
 p { line-height: 1.5; }
 .muted { color: #a4a6ad; font-size: 13px; }
-.admin-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 32px; background: #17181b; border-bottom: 1px solid #303137; position: sticky; top: 0; z-index: 20; }
+.admin-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: center; gap: 20px; padding: 22px 32px; background: #17181b; border-bottom: 1px solid #303137; position: sticky; top: 0; z-index: 20; }
 .brand { display: inline-block; margin-bottom: 5px; color: #f1f0ee; font-weight: 650; font-size: 13px; }
 .brand span { color: #9c9fa7; font-weight: 400; }
-.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; flex-wrap: wrap; }
+.header-actions { display: grid; grid-template-rows: auto auto; align-items: start; justify-items: end; gap: 6px; min-width: 0; }
 .preview-link { font-size: 13px; }
-.save-state { color: #a4a6ad; font-size: 12px; }
+.save-state { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 100%; height: 2.8em; color: #a4a6ad; font-size: 12px; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
 .messages:empty { display: none; }
 .messages { padding: 12px 32px 0; background: #17181b; }
 .messages p { padding: 11px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
 .error { background: #42272a; color: #ffd1d4; }
 .success { background: #263322; color: #d2e8c1; }
+.admin-notice { position: fixed; z-index: 30; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 32px)); padding: 11px 14px; border: 1px solid #42593a; border-radius: 9px; font-size: 13px; box-shadow: 0 8px 24px rgb(0 0 0 / 25%); overflow-wrap: anywhere; pointer-events: none; }
 .content { min-width: 0; padding: 28px 32px 60px; max-width: 1920px; width: 100%; margin: 0 auto; }
 .import-panel { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding: 20px; border: 1px solid #34363c; border-radius: 13px; background: #1a1c20; margin-bottom: 18px; }
 .import-panel h2 { font-size: 16px; margin-bottom: 7px; }
@@ -118,17 +120,16 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
 .no-reels p { margin-top: 10px; }
 @media (max-width: 1050px) {
   .content { padding: 24px; }
-  .header-actions { gap: 10px; }
-  .save-state { flex-basis: 100%; text-align: right; }
+  .header-actions { gap: 6px; }
 }
 @media (max-width: 760px) {
-  .admin-header { padding: max(14px, env(safe-area-inset-top)) 18px 14px; gap: 12px; align-items: flex-start; }
+  .admin-header { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); padding: max(14px, env(safe-area-inset-top)) 18px 14px; gap: 12px; align-items: center; }
   .admin-header h1 { font-size: 19px; }
   .brand { font-size: 11px; }
-  .header-actions { max-width: 180px; gap: 6px; }
+  .header-actions { grid-template-rows: auto; width: 100%; gap: 0; }
   .preview-link { display: none; }
   .header-actions .primary { font-size: 12px; padding: 8px 10px; min-height: 38px; }
-  .save-state { font-size: 10px; order: 2; }
+  .save-state { font-size: 10px; }
   .messages { padding: 10px 18px 0; }
   .content { padding: 20px 18px 48px; }
   .import-panel, .authors-panel { padding: 16px; }
@@ -169,4 +170,3 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
 .card-actions { margin-top: 12px; }
 button.delete-video { min-height: 34px; padding: 6px 10px; border-color: #70404b; background: transparent; color: #e6a2af; font-size: 12px; }
 button.delete-video:hover:not(:disabled) { border-color: #bf6475; background: #48252d; color: #ffd1d9; }
-.delete-hint { margin: -7px 0 16px; color: #a4a6ad; font-size: 12px; }

@@ -28,6 +28,8 @@
 
 | [Порядок основной ленты](reels-order.md) | 1 | approved |
 
+| [Библиотека без оригиналов](web-only-library.md) | 2 | approved |
+
 ## Формат документа
 
 ```markdown

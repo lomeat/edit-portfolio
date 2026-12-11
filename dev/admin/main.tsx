@@ -20,7 +20,7 @@ type Reel = {
 };
 type Portfolio = { revision: number; options: Options; reels: Reel[] };
 type State = Portfolio & {
-  media: { id: string; src: string; source: string; prepared: boolean }[];
+  media: { id: string; src: string; source: string; originalExists: boolean; prepared: boolean }[];
   job: { running: boolean; logs: string[]; error: string | null };
 };
 type UploadResult = { name: string; error?: string };
@@ -226,7 +226,7 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
   addOption: (kind: keyof Options, value: string) => void;
   deleteDisabledReason: string; deleting: boolean; onDelete: () => void;
 }) {
-  const previewSrc = media?.prepared ? reel.src : media?.source ? '/videos/' + encodeURIComponent(media.source) : '';
+  const previewSrc = media?.prepared ? media.src : media?.originalExists ? '/videos/' + encodeURIComponent(media.source) : '';
   const missingFields = [
     !reel.title.trim() && 'название',
     !reel.author.trim() && 'автор',
@@ -261,7 +261,7 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
           <AddChoice label="Теги выполненных работ" options={options.tags} selected={reel.tags} onToggle={value => update({ tags: reel.tags.some(item => sameLabel(item, value)) ? reel.tags.filter(item => !sameLabel(item, value)) : [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
         </div>
       </fieldset>
-      <p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p>
+      <div className="source-info"><p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p><p className="source-status">{media?.originalExists ? 'Исходник есть' : 'Только веб-копия'}</p></div>
     </div>
   </article>;
 }
@@ -320,13 +320,13 @@ function Admin() {
     const current = draftRef.current;
     if (base && current && conflictsRef.current.length) {
       // Keep choices pending even when polling observes a newer saved version.
-      // Only remove originals that no longer belong to the catalogue.
+      // Remove missing catalogue rows and adopt managed paths without touching choices.
       const currentRows = new Map(current.reels.map(reel => [reel.id, reel]));
       const activeIds = new Set(state.reels.map(reel => reel.id));
       const pending = conflictsRef.current.filter(conflict => conflict.reelId === null || activeIds.has(conflict.reelId));
       publishConflicts(pending);
       setData({ ...state, revision: base.revision, options: base.options, reels: base.reels });
-      publishDraft({ ...current, reels: state.reels.map(reel => currentRows.get(reel.id) ?? reel) });
+      publishDraft({ ...current, reels: state.reels.map(reel => ({ ...(currentRows.get(reel.id) ?? reel), id: reel.id, src: reel.src })) });
       blocked.current = true;
       if (!pending.length) setSaveError('Работы с конфликтами удалены из папки. Нажмите «Объединить изменения», чтобы сверить оставшийся черновик.');
       return false;
@@ -580,7 +580,7 @@ function Admin() {
     const reel = draftRef.current?.reels.find(item => item.id === id);
     const media = data?.media.find(item => item.id === id);
     if (!reel || !media || !baseRef.current) { setError('Обновите каталог: данные этого видео уже изменились.'); return; }
-    const confirmation = `Удалить видео «${reel.title || 'Без названия'}»?\n\nБудут удалены:\n• исходник public/videos/${media.source}\n• веб-копия ${reel.src}\n• отдельные аудиодорожки этого ролика из public/videos/web\n\nРолик исчезнет из каталога и основной ленты. Это действие нельзя отменить.`;
+    const confirmation = `Удалить видео «${reel.title || 'Без названия'}»?\n\nБудут удалены:${media.originalExists ? `\n• исходник public/videos/${media.source}` : ''}\n• веб-копия ${reel.src} (если есть)\n• отдельные аудиодорожки этого ролика из public/videos/web\n\nРолик исчезнет из каталога и основной ленты. Это действие нельзя отменить.`;
     if (!window.confirm(confirmation)) return;
     const changedReason = deletionBlockReason();
     if (changedReason) { setError(changedReason); return; }
@@ -676,9 +676,9 @@ function Admin() {
           <div className="import-actions">
             <input ref={fileInput} className="file-input" type="file" accept=".mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm" multiple onChange={event => void upload(event)} />
             <button type="button" disabled={locked || dirty || saving} onClick={() => fileInput.current?.click()}>{busy === 'uploading' ? 'Загрузка файлов…' : 'Выбрать видео'}</button>
-            <button type="button" disabled={locked || dirty || saving || !data.media.some(media => !media.prepared)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
+            <button type="button" disabled={locked || dirty || saving || !data.media.some(media => !media.prepared || media.originalExists)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
           </div>
-          <p className="muted import-note">Настройки сохраняются автоматически. Добавление, подготовка и удаление видео доступны после завершения сохранения.</p>
+          <p className="muted import-note">После подготовки и проверки веб-копий исходники удаляются автоматически, включая уже подготовленные работы. Для повторного сжатия потребуется вернуть исходник. Настройки сохраняются автоматически; действия с видео доступны после завершения сохранения.</p>
           {uploadName && <p role="status">Загружается {uploadName}</p>}
           {uploads.length > 0 && <details><summary>Результат загрузки · {uploads.length}</summary><ul className="upload-results">{uploads.map((file, index) => <li key={index} className={file.error ? 'failed' : ''}>{file.name} — {file.error || 'загружен'}</li>)}</ul></details>}
           {(running || data.job.logs.length > 0 || data.job.error) && <details className="job" open={running}>

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isDirectMediaName, mediaFileStat, webOutputName } from './media-files.mjs';
 
 async function readJson(filename, fallback) {
   try { return JSON.parse(await readFile(filename, 'utf8')); }
@@ -29,6 +30,14 @@ export async function discoverVideoSources(root) {
   await mkdir(directory, { recursive: true });
   const sources = await readJson(registryPath, []);
   const manifest = await readJson(path.join(directory, 'web/manifest.json'), { videos: [] });
+  const safe = entry => /^[a-zA-Z0-9_-]+$/.test(entry.id ?? '') && isDirectMediaName(entry.source) && isDirectMediaName(entry.output);
+  if (sources.some(entry => !safe(entry))) throw new Error('Небезопасная запись реестра видео');
+  // Recover only known manifest entries, never arbitrary files in web/.
+  for (const entry of manifest.videos) {
+    if (!safe(entry) || sources.some(source => source.id === entry.id)) continue;
+    const file = await mediaFileStat(root, 'public/videos/web', entry.output);
+    if (file?.size > 0) sources.push({ id: entry.id, source: entry.source, output: entry.output });
+  }
   const files = (await readdir(directory, { withFileTypes: true }))
     .filter(entry => entry.isFile() && /\.(mp4|mov|m4v|webm)$/i.test(entry.name))
     .map(entry => entry.name)
@@ -51,18 +60,29 @@ export async function discoverVideoSources(root) {
     }
   }
   const ids = new Set(sources.map(entry => entry.id));
+  const outputKey = name => name.normalize('NFC').toLocaleLowerCase('en');
+  const outputs = new Set(sources.map(entry => outputKey(entry.output)));
   for (const filename of files) {
     if (registered.has(filename)) continue;
     const hash = createHash('sha256').update(filename.normalize('NFC')).digest('hex');
     let id = `video-${hash.slice(0, 12)}`;
     if (ids.has(id)) id = `video-${hash}`;
     if (ids.has(id)) throw new Error(`Повторяющийся идентификатор файла: ${filename}`);
-    sources.push({ id, source: filename, output: `${id}.mp4` });
+    let output = webOutputName(filename);
+    if (outputs.has(outputKey(output))) output = webOutputName(filename, id);
+    if (outputs.has(outputKey(output))) throw new Error(`Повторяющееся имя веб-копии: ${filename}`);
+    sources.push({ id, source: filename, output });
+    outputs.add(outputKey(output));
     registered.add(filename);
     ids.add(id);
   }
-  // Only originals present in the folder belong to the active catalogue.
-  const active = sources.filter(entry => available.has(entry.source));
+  const active = [];
+  for (const entry of sources) {
+    const web = await mediaFileStat(root, 'public/videos/web', entry.output);
+    // The registry itself is a known reference, even if a failed verification
+    // removed its manifest row. Preserve user metadata; prepared stays false.
+    if (available.has(entry.source) || web?.size > 0) active.push(entry);
+  }
   const serialized = JSON.stringify(active, null, 2) + '\n';
   let previous;
   try { previous = await readFile(registryPath, 'utf8'); }

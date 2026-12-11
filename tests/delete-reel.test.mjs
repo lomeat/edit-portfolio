@@ -30,6 +30,16 @@ async function fixture(t) {
   return { root, sources, portfolio, files, store: createPortfolioStore(root) };
 }
 const remove = (f, options, input = { revision: 1, confirm: true }, id = 'one') => f.store.remove(id, input, f.sources, options);
+test('a web-only reel can be deleted and discovery cannot resurrect it', async t => {
+  const f = await fixture(t);
+  await fs.rm(path.join(f.root, 'public/videos/one.mov'));
+  const sources = await discoverVideoSources(f.root);
+  assert(sources.some(source => source.id === 'one'));
+  const result = await f.store.remove('one', { revision: 1, confirm: true }, sources);
+  assert.deepEqual(result.sources.map(source => source.id), ['two']);
+  assert.deepEqual((await discoverVideoSources(f.root)).map(source => source.id), ['two']);
+  await assert.rejects(fs.stat(path.join(f.root, 'public/videos/web/one.mp4')), { code: 'ENOENT' });
+});
 async function snapshot(f) {
   for (const [file, contents] of Object.entries(f.files)) assert.equal(await fs.readFile(path.join(f.root, file), 'utf8'), contents, file);
 }

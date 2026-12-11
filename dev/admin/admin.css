@@ -113,7 +113,9 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
 .difficulty-control[data-difficulty='сложный'] { background: rgb(173 48 56 / 58%); border-color: #9e4c57; }
 .difficulty-control[data-difficulty='средний'] { background: rgb(165 124 29 / 58%); border-color: #9d813d; }
 .difficulty-control[data-difficulty='простой'] { background: rgb(46 123 70 / 58%); border-color: #4a8f5f; }
-.source-name { color: #858992; font-size: 10px; margin-top: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-info { margin-top: 17px; color: #858992; font-size: 10px; }
+.source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-status { height: 1.5em; white-space: nowrap; }
 .startup { max-width: 600px; margin: 12vh auto; padding: 24px; }
 .startup p { margin: 16px 0; }
 .no-reels { padding: 30px 0; }

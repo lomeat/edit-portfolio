@@ -28,14 +28,14 @@ async function fixture(t) {
   return { root, sources, portfolio, store: createPortfolioStore(root) };
 }
 
-test('removing an original removes its catalogue rows while preserving current metadata and physical web files', async t => {
+test('removing an original preserves its catalogue rows and all metadata while known web exists', async t => {
   const { root, portfolio, store } = await fixture(t);
   await rm(path.join(root, 'public/videos/one.mp4'));
   const sources = await discoverVideoSources(root);
-  assert.deepEqual(sources.map(source => source.id), ['two']);
+  assert.deepEqual(sources.map(source => source.id), ['one', 'two']);
   const current = await store.read(sources);
-  assert.equal(current.revision, 2);
-  assert.deepEqual(current.reels, [portfolio.reels[1]]);
+  assert.equal(current.revision, 1);
+  assert.deepEqual(current.reels, portfolio.reels);
   assert.deepEqual(current.options, portfolio.options);
   assert.deepEqual(JSON.parse(await readFile(path.join(root, 'scripts/video-sources.json'), 'utf8')), sources);
   assert.equal(await readFile(path.join(root, 'public/videos/web/one.mp4'), 'utf8'), 'prepared');
@@ -45,6 +45,7 @@ test('removing an original removes its catalogue rows while preserving current m
 test('a stale save cannot resurrect an original removed during editing', async t => {
   const { root, store, portfolio } = await fixture(t);
   await rm(path.join(root, 'public/videos/two.mp4'));
+  await rm(path.join(root, 'public/videos/web/two.mp4'));
   await assert.rejects(store.save(portfolio, await discoverVideoSources(root)), error => error.status === 409);
   const current = await store.read(await discoverVideoSources(root));
   assert.deepEqual(current.reels.map(reel => reel.id), ['one']);
@@ -91,7 +92,7 @@ test('original folder changes refresh catalogue state and notify the editor with
   watcher.emit('add', path.join(root, 'public/videos/new.mov'));
   await done;
   const current = JSON.parse(await readFile(path.join(root, 'src/data/portfolio.json'), 'utf8'));
-  assert(!current.reels.some(reel => reel.id === 'one'));
+  assert(current.reels.some(reel => reel.id === 'one'));
   assert(current.reels.some(reel => reel.title === 'New'));
   assert(current.reels.some(reel => reel.id === 'two'));
   assert(sent.every(event => event.type === 'custom'));

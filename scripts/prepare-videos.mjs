@@ -1,37 +1,20 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, createReadStream, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { discoverVideoSources } from './discover-videos.mjs';
+import { acquireMediaLock } from './media-lock.mjs';
+import { webSourceUrl } from './media-files.mjs';
 import { MAX_WEB_VIDEO_BYTES, nextSizeLimitedCrf } from './video-size-limit.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export async function prepareVideos(root, { keepOriginals = false } = {}) {
+const release = await acquireMediaLock(root);
+try {
 const sourceDirectory = path.join(root, 'public/videos');
 const outputDirectory = path.join(sourceDirectory, 'web');
 const manifestPath = path.join(outputDirectory, 'manifest.json');
-const lockPath = path.join(os.tmpdir(), `reels-prepare-${createHash('sha256').update(root).digest('hex').slice(0, 20)}.lock`);
-for (let attempt = 0; attempt < 2; attempt++) {
-  try {
-    const descriptor = openSync(lockPath, 'wx');
-    writeFileSync(descriptor, String(process.pid));
-    closeSync(descriptor);
-    process.on('exit', () => { try { unlinkSync(lockPath); } catch {} });
-    break;
-  } catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-    const pid = Number(readFileSync(lockPath, 'utf8'));
-    let running = true;
-    if (Number.isInteger(pid) && pid > 0) {
-      try { process.kill(pid, 0); }
-      catch (probeError) { if (probeError.code === 'ESRCH') running = false; }
-    }
-    if (running || attempt === 1) throw new Error('Подготовка видео уже запущена для этого проекта');
-    try { unlinkSync(lockPath); } catch (removeError) { if (removeError.code !== 'ENOENT') throw removeError; }
-  }
-}
 const sources = await discoverVideoSources(root);
 const encoding = {
   version: 1,
@@ -109,16 +92,21 @@ for (const entry of sources) {
     try { inputHash = await sha256(sourcePath); }
     catch (error) {
       if (error.code !== 'ENOENT' || !oldEntry) throw error;
+      await verifyVideo(outputPath, oldEntry);
       if (oldEntry.outputBytes >= MAX_WEB_VIDEO_BYTES) throw new Error('Для уменьшения веб-копии до 50 МБ нужен исходник');
-      await prepareAudio(outputPath, oldEntry.outputSha256);
+      const audio = await audioRecord(outputPath, oldEntry.outputSha256);
+      videos.set(entry.id, { ...oldEntry, ...audio, src: webSourceUrl(entry.output) });
+      await checkpoint();
       console.log(`Original missing; retained prepared: ${entry.id}`);
       continue;
     }
     const sameEncoding = JSON.stringify(oldEntry?.encoding ?? previous.encoding) === JSON.stringify(encoding);
     if (sameEncoding && oldEntry?.sourceSha256 === inputHash && oldEntry.output === entry.output && oldEntry.outputBytes < MAX_WEB_VIDEO_BYTES) {
-      await prepareAudio(outputPath, oldEntry.outputSha256);
-      videos.set(entry.id, { ...oldEntry, source: entry.source });
+      await verifyVideo(outputPath, oldEntry);
+      const audio = await audioRecord(outputPath, oldEntry.outputSha256);
+      videos.set(entry.id, { ...oldEntry, ...audio, source: entry.source, src: webSourceUrl(entry.output) });
       await checkpoint();
+      await cleanupOriginal(sourcePath, inputHash);
       console.log(`Unchanged: ${entry.id}`);
       continue;
     }
@@ -162,7 +150,7 @@ for (const entry of sources) {
     const output = probe(temporaryPath);
     const outputVideo = output.streams.find(stream => stream.codec_type === 'video');
     const outputAudio = output.streams.find(stream => stream.codec_type === 'audio');
-    if (!outputVideo || outputAudio?.codec_name !== 'aac' || Math.abs(duration - Number(output.format.duration)) > 0.1) {
+    if (outputVideo?.codec_name !== 'h264' || outputVideo.pix_fmt !== 'yuv420p' || outputAudio?.codec_name !== 'aac' || !Number.isFinite(Number(output.format.duration)) || Math.abs(duration - Number(output.format.duration)) > 0.1) {
       throw new Error('Результат не прошёл проверку длительности и аудио');
     }
     const outputSha256 = await sha256(temporaryPath);
@@ -173,7 +161,7 @@ for (const entry of sources) {
     await rename(temporaryPath, outputPath);
     videos.set(entry.id, {
       ...entry,
-      src: `/videos/web/${entry.output}`,
+      src: webSourceUrl(entry.output),
       sourceSha256: inputHash,
       outputSha256,
       sourceBytes: (await stat(sourcePath)).size,
@@ -184,9 +172,11 @@ for (const entry of sources) {
       width: outputVideo.width,
       height: outputVideo.height,
       audioCodec: outputAudio.codec_name,
+      ...await audioRecord(outputPath, outputSha256),
       audioPreparation: !originalAudio ? 'silent' : originalAudio.codec_name === 'aac' ? 'copy' : 'aac',
     });
     await checkpoint();
+    await cleanupOriginal(sourcePath, inputHash);
     console.log(`Ready: ${entry.id} (${videos.get(entry.id).outputBytes} bytes)`);
   } catch (error) {
     failures.push(entry.id);
@@ -197,10 +187,33 @@ for (const entry of sources) {
   }
 }
 await checkpoint();
-console.log(`Prepared ${videos.size} videos; originals preserved. Manifest: public/videos/web/manifest.json`);
+console.log(`Prepared ${videos.size} videos; original cleanup ${keepOriginals ? 'disabled' : 'only after successful verification'}. Manifest: public/videos/web/manifest.json`);
 if (failures.length) {
   console.error(`Не подготовлены: ${failures.join(', ')}. Готовые работы сохранены.`);
-  process.exitCode = 1;
+  throw new Error(`Не подготовлены: ${failures.join(', ')}`);
+}
+
+async function cleanupOriginal(filename, expectedHash) {
+  if (keepOriginals) return;
+  if (await sha256(filename) !== expectedHash) throw new Error('Исходник изменился перед удалением');
+  await rm(filename);
+}
+async function verifyVideo(filename, row) {
+  const size = (await stat(filename)).size;
+  if (size <= 0 || size >= MAX_WEB_VIDEO_BYTES || size !== row.outputBytes) throw new Error('Недопустимый размер веб-копии');
+  if (await sha256(filename) !== row.outputSha256) throw new Error('Хеш веб-копии не совпадает');
+  const info = probe(filename);
+  const video = info.streams.find(stream => stream.codec_type === 'video');
+  const audio = info.streams.find(stream => stream.codec_type === 'audio');
+  const duration = Number(info.format.duration);
+  if (video?.codec_name !== 'h264' || video.pix_fmt !== 'yuv420p' || audio?.codec_name !== 'aac'
+    || !Number.isFinite(duration) || duration <= 0 || !Number.isFinite(row.sourceDuration) || Math.abs(duration - row.sourceDuration) > 0.1) {
+    throw new Error('Веб-копия не прошла проверку кодеков и длительности');
+  }
+}
+async function audioRecord(filename, hash) {
+  const audio = await prepareAudio(filename, hash);
+  return { audioOutput: path.basename(audio), audioSha256: await sha256(audio), audioBytes: (await stat(audio)).size };
 }
 
 function audioFilename(videoPath, hash) {
@@ -209,15 +222,40 @@ function audioFilename(videoPath, hash) {
 
 async function prepareAudio(videoPath, hash) {
   const audioPath = audioFilename(videoPath, hash);
-  try { if ((await stat(audioPath)).size > 0) return audioPath; }
+  try {
+    if ((await stat(audioPath)).size > 0) {
+      try { verifyAudio(audioPath, videoPath); return audioPath; }
+      catch { /* Re-extract malformed AAC from the independently verified MP4. */ }
+    }
+  }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   const temporary = `${audioPath}.preparing.m4a`;
   try {
     execFileSync('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', videoPath,
       '-map', '0:a:0', '-c:a', 'copy', '-movflags', '+faststart', temporary], { stdio: 'inherit' });
+    verifyAudio(temporary, videoPath);
     await rename(temporary, audioPath);
     return audioPath;
   } finally {
     await rm(temporary, { force: true });
   }
+}
+
+function verifyAudio(filename, videoPath) {
+  const info = probe(filename);
+  const duration = Number(info.format.duration);
+  if (info.streams.find(stream => stream.codec_type === 'audio')?.codec_name !== 'aac'
+      || !Number.isFinite(duration) || duration <= 0
+      || Math.abs(duration - Number(probe(videoPath).format.duration)) > 0.1) {
+    throw new Error('Отдельное AAC не прошло проверку');
+  }
+}
+} finally { await release(); }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const rootIndex = process.argv.indexOf('--root');
+  const root = rootIndex >= 0 ? path.resolve(process.argv[rootIndex + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  try { await prepareVideos(root, { keepOriginals: process.argv.includes('--keep-originals') }); }
+  catch (error) { console.error(error.message); process.exitCode = 1; }
 }

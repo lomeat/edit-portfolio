@@ -1,12 +1,13 @@
 import { readFile, mkdir, link, rm } from 'node:fs/promises';
-import { createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPortfolioStore, AdminError } from '../scripts/portfolio-store.mjs';
 import { discoverVideoSources } from '../scripts/discover-videos.mjs';
+import { inspectMediaFiles, mediaFileStat, webSourceUrl } from '../scripts/media-files.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
 
@@ -77,10 +78,13 @@ export function localAdminPlugin(root = defaultRoot) {
       if (error.code !== 'ENOENT') throw error;
       manifest = { videos: [] };
     }
-    const prepared = new Set(manifest.videos.map(video => video.id));
+    const media = await Promise.all(sources.map(async source => {
+      const { originalExists, prepared } = await inspectMediaFiles(root, source, manifest.videos.find(video => video.id === source.id));
+      return { id: source.id, src: webSourceUrl(source.output), source: source.source, originalExists, prepared };
+    }));
     return {
       ...portfolio,
-      media: sources.map(source => ({ id: source.id, src: `/videos/web/${source.output}`, source: source.source, prepared: prepared.has(source.id) })),
+      media,
       job: { ...job, logs: [...job.logs] },
     };
   }
@@ -119,6 +123,18 @@ export function localAdminPlugin(root = defaultRoot) {
     const temporary = path.join(directory, `.upload-${randomUUID()}`);
     try {
       await pipeline(request, createWriteStream(temporary, { flags: 'wx' }));
+      const key = name => name.normalize('NFC').toLocaleLowerCase('en');
+      const sources = await discover();
+      const previous = sources.find(source => key(source.source) === key(filename));
+      if (previous && !await mediaFileStat(root, 'public/videos', previous.source)) {
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+        const record = manifest.videos.find(video => video.id === previous.id);
+        const hash = createHash('sha256');
+        for await (const chunk of createReadStream(temporary)) hash.update(chunk);
+        if (!/^[a-f0-9]{64}$/i.test(record?.sourceSha256 ?? '') || hash.digest('hex') !== record.sourceSha256) {
+          throw new AdminError(409, 'Работа с таким именем уже есть. Переименуйте файл; восстановить можно только тот же оригинал.');
+        }
+      }
       try { await link(temporary, path.join(directory, filename)); }
       catch (error) {
         if (error.code === 'EEXIST') throw new AdminError(409, `Файл «${filename}» уже существует`);
@@ -222,7 +238,7 @@ export function localAdminPlugin(root = defaultRoot) {
             });
             return json(response, 200, deletedState);
           }
-          if (url.pathname === '/__admin/api/upload'  && request.method === 'POST') return json(response, 201, await upload(request, url));
+          if (url.pathname === '/__admin/api/upload'  && request.method === 'POST') return json(response, 201, await catalogTask(() => upload(request, url)));
           if (url.pathname === '/__admin/api/prepare' && request.method === 'POST') {
             const preparingState = await catalogTask(async () => {
               prepare();

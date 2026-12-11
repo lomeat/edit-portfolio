@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { suggestMetadata } from './discover-videos.mjs';
 import { deleteReelFiles, ReelDeletionError } from './delete-reel.mjs';
+import { mediaFileStat, webSourceUrl } from './media-files.mjs';
 
 export class AdminError extends Error {
   constructor(status, message) {
@@ -69,12 +70,21 @@ export function createPortfolioStore(root) {
     portfolio.reels = retained;
     const known = new Set(retained.map(reel => reel.id));
     for (const source of sources) {
-      if (known.has(source.id)) continue;
+      if (known.has(source.id)) {
+        const reel = retained.find(reel => reel.id === source.id);
+        const nextSrc = webSourceUrl(source.output);
+        // A planned rename becomes public only once its physical output exists.
+        if (reel.src !== nextSrc && await mediaFileStat(root, 'public/videos/web', source.output)) {
+          reel.src = nextSrc;
+          changed = true;
+        }
+        continue;
+      }
       const suggested = suggestMetadata(source.source);
       portfolio.reels.push({
         ...suggested,
         id: source.id,
-        src: `/videos/web/${source.output}`,
+        src: webSourceUrl(source.output),
         descriptionMarkdown: '',
         author: suggested.author ?? '',
         categories: suggested.categories ?? [],

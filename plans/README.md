@@ -32,6 +32,8 @@
 
 | [Публикация и предел50МБ](publish-media-50mb.md) | 1 | complete; future push by user |
 
+| [Библиотека без оригиналов](web-only-library.md) | 2 | implemented; user acceptance pending |
+
 ## Формат документа
 
 ```markdown

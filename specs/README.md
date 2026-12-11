@@ -25,6 +25,8 @@
 
 | [Живой каталог и автосохранение](admin-live-catalog.md) | 1 | approved |
 
+| [Общие типы и теги](admin-vocabularies.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

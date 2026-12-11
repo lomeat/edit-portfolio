@@ -79,3 +79,44 @@ export function removeAuthor(portfolio, author) {
     affected,
   };
 }
+
+function vocabularyKey(value) {
+  return value.normalize('NFC').trim().toLocaleLowerCase('ru');
+}
+
+function uniqueVocabulary(values) {
+  const seen = new Set();
+  return values.filter(value => {
+    const key = vocabularyKey(value);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function editVocabulary(portfolio, kind, from, replacement) {
+  if (kind !== 'categories' && kind !== 'tags') throw new TypeError('Неизвестный справочник');
+  const key = vocabularyKey(from);
+  if (!key) throw new TypeError('Название не может быть пустым');
+  const transform = values => uniqueVocabulary(values.flatMap(value => {
+    const current = vocabularyKey(value);
+    if (current === key) return replacement === null ? [] : [replacement];
+    // Renaming to an existing label merges both spellings into one value.
+    return replacement !== null && current === replacement ? [replacement] : [value];
+  }));
+  return {
+    ...portfolio,
+    options: { ...portfolio.options, [kind]: transform(portfolio.options[kind]) },
+    reels: portfolio.reels.map(reel => ({ ...reel, [kind]: transform(reel[kind]) })),
+  };
+}
+
+export function renameVocabulary(portfolio, kind, from, to) {
+  const replacement = vocabularyKey(to);
+  if (!replacement) throw new TypeError('Название не может быть пустым');
+  return editVocabulary(portfolio, kind, from, replacement);
+}
+
+export function removeVocabulary(portfolio, kind, value) {
+  return editVocabulary(portfolio, kind, value, null);
+}

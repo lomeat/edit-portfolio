@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
-import { removeAuthor } from './metadata-editing.mjs';
+import { removeAuthor, removeVocabulary, renameVocabulary } from './metadata-editing.mjs';
 import { mergeSavedPortfolio, reconcileCatalog } from './autosave-state.mjs';
 
 type Difficulty = 'сложный' | 'средний' | 'простой';
@@ -152,6 +152,45 @@ function AddChoice({ label, options, selected, onToggle, onCreate, disabled, tri
       </div>
     </div>}
   </div>;
+}
+
+
+function VocabularyPanel({ kind, values, disabled, onCreate, onRename, onRemove }: {
+  kind: 'categories' | 'tags'; values: string[]; disabled: boolean;
+  onCreate: (value: string) => void; onRename: (from: string, to: string) => void;
+  onRemove: (value: string) => void;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [edited, setEdited] = useState('');
+  const [newValue, setNewValue] = useState('');
+  const title = kind === 'categories' ? 'Типы' : 'Теги';
+  const singular = kind === 'categories' ? 'тип' : 'тег';
+  const apply = () => {
+    if (disabled || editing === null || !edited.trim()) return;
+    onRename(editing, edited.trim()); setEditing(null);
+  };
+  const create = () => {
+    if (disabled || !newValue.trim()) return;
+    onCreate(newValue.trim()); setNewValue('');
+  };
+  return <details className={`authors-panel vocabulary-panel vocabulary-panel--${kind}`}>
+    <summary>{title} · {values.length}</summary>
+    <p className="muted">Изменения действуют на все работы. Нажмите на название, чтобы переименовать; крестик удаляет пункт у всех роликов.</p>
+    <div className="pills author-library">{values.map(value => editing === value
+      ? <span className="vocabulary-edit" key={value}>
+        <input autoFocus aria-label={`Новое название: ${value}`} value={edited} disabled={disabled} onChange={event => setEdited(event.target.value)} onKeyDown={event => {
+          if (event.key === 'Enter') { event.preventDefault(); apply(); }
+          if (event.key === 'Escape') { event.preventDefault(); setEditing(null); }
+        }} />
+        <button type="button" disabled={disabled || !edited.trim()} aria-label={`Применить название ${singular}а`} onClick={apply}>✓</button>
+        <button type="button" className="quiet" disabled={disabled} aria-label="Отменить переименование" onClick={() => setEditing(null)}>×</button>
+      </span>
+      : <span className="pill" key={value}>
+        <button type="button" className="pill-value" disabled={disabled} aria-label={`Переименовать ${singular} «${value}»`} title="Переименовать" onClick={() => { setEditing(value); setEdited(value); }}>{value}<span className="vocabulary-edit-icon" aria-hidden="true">✎</span></button>
+        <button type="button" className="pill-remove" disabled={disabled} aria-label={`Удалить ${singular} «${value}» из всех работ`} onClick={() => onRemove(value)}>×</button>
+      </span>)}</div>
+    <div className="new-option"><input aria-label={`Новый ${singular} в общем списке`} value={newValue} disabled={disabled} placeholder={`Добавить ${singular}`} onChange={event => setNewValue(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); create(); } }} /><button type="button" disabled={disabled || !newValue.trim()} onClick={create}>Добавить</button></div>
+  </details>;
 }
 
 function Preview({ src, title }: { src: string; title: string }) {
@@ -410,6 +449,12 @@ function Admin() {
       : `Автор «${author}» удалён. В ${result.affected} работах автор снят — карточки выделены для настройки.`);
     scheduleSave();
   }
+  function editSharedVocabulary(kind: 'categories' | 'tags', from: string, to?: string) {
+    const current = draftRef.current;
+    if (!current || locked) return;
+    publishDraft(to === undefined ? removeVocabulary(current, kind, from) : renameVocabulary(current, kind, from, to));
+    setNotice(''); scheduleSave();
+  }
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
@@ -487,6 +532,7 @@ function Admin() {
         <div className="pills author-library">{draft.options.authors.map(author => <span className="pill" key={author}><span>{author}</span><button className="pill-remove" type="button" disabled={locked} aria-label={`Удалить автора ${author} из всех работ и списка`} onClick={() => deleteAuthor(author)}>×</button></span>)}</div>
         <div className="new-option"><input aria-label="Новый автор в общем списке" value={newAuthor} disabled={locked} placeholder="Добавить автора" onChange={event => setNewAuthor(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && newAuthor.trim()) { event.preventDefault(); addOption('authors', newAuthor); setNewAuthor(''); } }} /><button type="button" disabled={locked || !newAuthor.trim()} onClick={() => { addOption('authors', newAuthor); setNewAuthor(''); }}>Добавить</button></div>
       </details>
+      {(['categories', 'tags'] as const).map(kind => <VocabularyPanel key={kind} kind={kind} values={draft.options[kind]} disabled={locked} onCreate={value => addOption(kind, value)} onRename={(from, to) => editSharedVocabulary(kind, from, to)} onRemove={value => editSharedVocabulary(kind, value)} />)}
       <section className="catalog-tools" aria-label="Поиск и состояние работ">
         <label className="search">Найти работу<input type="search" value={search} placeholder="Название, автор или тег" onChange={event => setSearch(event.target.value)} /></label>
         <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>

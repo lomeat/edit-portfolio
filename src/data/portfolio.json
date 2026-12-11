@@ -1,5 +1,5 @@
 {
-  "revision": 355,
+  "revision": 366,
   "options": {
     "authors": [
       "Оскар",
@@ -94,14 +94,15 @@
       "id": "points-7",
       "title": "Точки 7",
       "descriptionMarkdown": "",
-      "difficulty": "средний",
+      "difficulty": "простой",
       "categories": [
         "бизнес",
-        "эксперт"
+        "подкаст"
       ],
       "tags": [
-        "графика",
-        "субтитры"
+        "субтитры",
+        "нарезка",
+        "цветокор"
       ],
       "src": "/videos/web/points-7.mp4",
       "author": "роберт"
@@ -872,47 +873,87 @@
     {
       "title": "Рилс 11",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-7d3074924209",
       "src": "/videos/web/video-7d3074924209.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Рилс 3",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-2472739e516b",
       "src": "/videos/web/video-2472739e516b.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Рилс 5",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-1949e857af6f",
       "src": "/videos/web/video-1949e857af6f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Рилс 8",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-888c1da890f9",
       "src": "/videos/web/video-888c1da890f9.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Рилс 9",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-e182c6a4694b",
       "src": "/videos/web/video-e182c6a4694b.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "PORT pourov 3",
@@ -996,7 +1037,7 @@
       "descriptionMarkdown": ""
     },
     {
-      "title": "Singapore - chromatic aberration",
+      "title": "Сингапур",
       "author": "Вероника",
       "categories": [
         "влог",
@@ -1014,7 +1055,7 @@
       "difficulty": "средний"
     },
     {
-      "title": "Обменник 2 music",
+      "title": "Обменник в Японии",
       "author": "Вероника",
       "categories": [
         "влог",
@@ -1067,47 +1108,87 @@
     {
       "title": "Realestate рилс 2",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-2348b04b30a4",
       "src": "/videos/web/video-2348b04b30a4.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Realestate рилс 10",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-ca0dbf89e541",
       "src": "/videos/web/video-ca0dbf89e541.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Realestate рилс 11",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-938ecf9b9a8d",
       "src": "/videos/web/video-938ecf9b9a8d.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Realestate рилс 6",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-aab4af7b5de0",
       "src": "/videos/web/video-aab4af7b5de0.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Realestate рилс 9",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "бизнес",
+        "подкаст"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-224496a59990",
       "src": "/videos/web/video-224496a59990.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Плинтус",
@@ -1141,7 +1222,7 @@
       "descriptionMarkdown": ""
     },
     {
-      "title": "Поттер 2 другое интро",
+      "title": "Хогвартс в Японии",
       "author": "Вероника",
       "categories": [
         "влог",

@@ -29,7 +29,7 @@
 
 | [Слияние черновика](admin-merge.md) | 1 | approved |
 
-| [Заполненность карточек](admin-card-completeness.md) | 1 | approved |
+| [Заполненность карточек](admin-card-completeness.md) | 2 | approved |
 
 ## Формат документа
 

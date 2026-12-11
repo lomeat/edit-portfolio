@@ -229,6 +229,7 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
   const missingFields = [
     !reel.title.trim() && 'название',
     !reel.author.trim() && 'автор',
+    !reel.categories.some(value => value.trim()) && 'типы',
     !reel.tags.some(tag => tag.trim()) && 'теги',
     !['простой', 'средний', 'сложный'].includes(reel.difficulty || '') && 'сложность',
   ].filter(Boolean);

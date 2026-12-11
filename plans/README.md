@@ -29,7 +29,7 @@
 
 | [Слияние черновика](admin-merge.md) | 1 | implemented; user merge pending |
 
-| [Заполненность карточек](admin-card-completeness.md) | 1 | implemented; user acceptance pending |
+| [Заполненность карточек](admin-card-completeness.md) | 2 | implemented; user acceptance pending |
 
 ## Формат документа
 

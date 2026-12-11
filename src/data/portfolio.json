@@ -1,5 +1,5 @@
 {
-  "revision": 199,
+  "revision": 355,
   "options": {
     "authors": [
       "Оскар",
@@ -8,7 +8,8 @@
       "роберт",
       "Анна",
       "Разное",
-      "Роки"
+      "Роки",
+      "мышб"
     ],
     "categories": [
       "ремонт",
@@ -20,7 +21,7 @@
       "реклама",
       "подкаст",
       "танцы",
-      "балет"
+      "игры"
     ],
     "tags": [
       "нарезка",
@@ -56,7 +57,7 @@
     },
     {
       "id": "monorail",
-      "difficulty": "простой",
+      "difficulty": "средний",
       "title": "Монорельс",
       "categories": [
         "влог",
@@ -108,14 +109,23 @@
     {
       "title": "Почему ребенок падает в fouette?",
       "author": "Анна",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "танцы"
+      ],
+      "tags": [
+        "нарезка",
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-278c68ae0550",
       "src": "/videos/web/video-278c68ae0550.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Типы турбулентности",
+      "title": "Типы турбулентности (неполный)",
       "author": "Разное",
       "categories": [
         "эксперт"
@@ -136,7 +146,6 @@
       "title": "Стопа в завале",
       "author": "Анна",
       "categories": [
-        "балет",
         "танцы"
       ],
       "tags": [
@@ -201,7 +210,9 @@
     {
       "title": "Какая ИИ лучше?",
       "author": "Роки",
-      "categories": [],
+      "categories": [
+        "эксперт"
+      ],
       "tags": [
         "ии автор",
         "озвучка",
@@ -276,7 +287,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 15",
+      "title": "Agent Opus",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -296,7 +307,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 16",
+      "title": "Vidrush",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -316,7 +327,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 17 music+5",
+      "title": "Claude Code Skills",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -336,7 +347,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 18",
+      "title": "3D sites",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -356,7 +367,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 3 with names",
+      "title": "Сравнение ИИ",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -376,7 +387,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 5",
+      "title": "GPT Image 2.0",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -396,7 +407,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 6 1X music-10",
+      "title": "1X",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -416,7 +427,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 7",
+      "title": "Macrohard",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -436,7 +447,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 8 hiphop",
+      "title": "Google Privacy",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -456,7 +467,7 @@
       "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 9 tribe",
+      "title": "Mixboard",
       "author": "Роки",
       "categories": [
         "эксперт"
@@ -478,11 +489,19 @@
     {
       "title": "Армянка",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог"
+      ],
+      "tags": [
+        "нарезка",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-bf47e895af21",
       "src": "/videos/web/video-bf47e895af21.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Бизнес под ключ",
@@ -500,98 +519,178 @@
       "difficulty": "простой"
     },
     {
-      "title": "Ине 2",
+      "title": "Ине",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-83cb1a65d82e",
       "src": "/videos/web/video-83cb1a65d82e.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Рафт",
+      "title": "Рафт в Японии",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-41e69980e52f",
       "src": "/videos/web/video-41e69980e52f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Суйка 1.7 первый кадр и телефон",
+      "title": "Карта Суйка",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-b83784af870c",
       "src": "/videos/web/video-b83784af870c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Япония меньше сабы",
+      "title": "Apple Store в Японии",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-9c0d086a3223",
       "src": "/videos/web/video-9c0d086a3223.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Вопрос-ответ - динамика",
+      "title": "Вопрос-ответ",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-af4f163feebf",
       "src": "/videos/web/video-af4f163feebf.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Выбор цвета",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-b8d99445c7a5",
       "src": "/videos/web/video-b8d99445c7a5.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Законы ремонта (6 часов)",
       "author": "Оскар",
       "categories": [
-        "ремонт"
+        "ремонт",
+        "эксперт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-4c3bb8e6db1c",
       "src": "/videos/web/video-4c3bb8e6db1c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Застрощик кидала - 1.05",
+      "title": "Застрощик-кидала",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-726dc825f8b8",
       "src": "/videos/web/video-726dc825f8b8.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Плинтус",
       "author": "Оскар",
       "categories": [
-        "ремонт"
+        "ремонт",
+        "эксперт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн"
+      ],
       "id": "video-5505be4ed721",
       "src": "/videos/web/video-5505be4ed721.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Сифон - музыка тише",
+      "title": "Сифон",
       "author": "Оскар",
-      "categories": [],
+      "categories": [
+        "ремонт",
+        "эксперт"
+      ],
       "tags": [],
       "id": "video-a3b266b0a338",
       "src": "/videos/web/video-a3b266b0a338.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Типы домов",
@@ -714,7 +813,7 @@
     },
     {
       "title": "ПОРТ балет 4",
-      "author": "",
+      "author": "Анна",
       "categories": [
         "танцы"
       ],
@@ -725,7 +824,7 @@
     },
     {
       "title": "ПОРТ ремонт",
-      "author": "",
+      "author": "Анна",
       "categories": [
         "ремонт"
       ],
@@ -736,7 +835,7 @@
     },
     {
       "title": "ПОРТ фуэте",
-      "author": "",
+      "author": "Анна",
       "categories": [],
       "tags": [],
       "id": "video-41d2f538e9b7",
@@ -763,7 +862,7 @@
     },
     {
       "title": "Тико фикс сабов",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-838d60f8bbcf",
@@ -772,7 +871,7 @@
     },
     {
       "title": "Рилс 11",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-7d3074924209",
@@ -781,7 +880,7 @@
     },
     {
       "title": "Рилс 3",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-2472739e516b",
@@ -790,7 +889,7 @@
     },
     {
       "title": "Рилс 5",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-1949e857af6f",
@@ -799,7 +898,7 @@
     },
     {
       "title": "Рилс 8",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-888c1da890f9",
@@ -808,7 +907,7 @@
     },
     {
       "title": "Рилс 9",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-e182c6a4694b",
@@ -817,7 +916,7 @@
     },
     {
       "title": "PORT pourov 3",
-      "author": "",
+      "author": "поюров",
       "categories": [],
       "tags": [],
       "id": "video-36f3b5ddc6eb",
@@ -826,7 +925,7 @@
     },
     {
       "title": "PORT pourov 5 fear",
-      "author": "",
+      "author": "поюров",
       "categories": [],
       "tags": [],
       "id": "video-035ea8cc4841",
@@ -835,7 +934,7 @@
     },
     {
       "title": "PORT pourov 6",
-      "author": "",
+      "author": "поюров",
       "categories": [],
       "tags": [],
       "id": "video-e3a7f2d69c4e",
@@ -844,7 +943,7 @@
     },
     {
       "title": "PORT pourov 7",
-      "author": "",
+      "author": "поюров",
       "categories": [],
       "tags": [],
       "id": "video-744b30c5ac3f",
@@ -853,7 +952,7 @@
     },
     {
       "title": "PORT pourov 8",
-      "author": "",
+      "author": "поюров",
       "categories": [],
       "tags": [],
       "id": "video-49048e312975",
@@ -862,7 +961,7 @@
     },
     {
       "title": "PORT vlad 4 images",
-      "author": "",
+      "author": "Роки",
       "categories": [],
       "tags": [],
       "id": "video-0ad7e9be195f",
@@ -871,7 +970,7 @@
     },
     {
       "title": "PORT vlad 5 pomelli",
-      "author": "",
+      "author": "Роки",
       "categories": [],
       "tags": [],
       "id": "video-c69085bdf925",
@@ -880,7 +979,7 @@
     },
     {
       "title": "Robert freshpizzawheels",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-1e94118f028a",
@@ -889,7 +988,7 @@
     },
     {
       "title": "Scarface",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-6a0c3497360c",
@@ -899,20 +998,38 @@
     {
       "title": "Singapore - chromatic aberration",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-d376c349cbba",
       "src": "/videos/web/video-d376c349cbba.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Обменник 2 music",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-54c528fb2d0f",
       "src": "/videos/web/video-54c528fb2d0f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Покупка квартиры",
@@ -949,7 +1066,7 @@
     },
     {
       "title": "Realestate рилс 2",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-2348b04b30a4",
@@ -958,7 +1075,7 @@
     },
     {
       "title": "Realestate рилс 10",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-ca0dbf89e541",
@@ -967,7 +1084,7 @@
     },
     {
       "title": "Realestate рилс 11",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-938ecf9b9a8d",
@@ -976,7 +1093,7 @@
     },
     {
       "title": "Realestate рилс 6",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-aab4af7b5de0",
@@ -985,7 +1102,7 @@
     },
     {
       "title": "Realestate рилс 9",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-224496a59990",
@@ -1016,7 +1133,7 @@
     },
     {
       "title": "1126",
-      "author": "",
+      "author": "Оскар",
       "categories": [],
       "tags": [],
       "id": "video-0ce5964f1714",
@@ -1026,49 +1143,90 @@
     {
       "title": "Поттер 2 другое интро",
       "author": "Вероника",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "озвучка",
+        "цветокор"
+      ],
       "id": "video-d1c6570e8a2f",
       "src": "/videos/web/video-d1c6570e8a2f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Второй день из жизни гта",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "мышб",
+      "categories": [
+        "игры"
+      ],
+      "tags": [
+        "нарезка",
+        "озвучка",
+        "субтитры",
+        "сценарий"
+      ],
       "id": "video-a3883a3f307d",
       "src": "/videos/web/video-a3883a3f307d.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Один день из гта",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "мышб",
+      "categories": [
+        "игры"
+      ],
+      "tags": [
+        "нарезка",
+        "субтитры",
+        "сценарий",
+        "озвучка"
+      ],
       "id": "video-f7cdd1a1fd17",
       "src": "/videos/web/video-f7cdd1a1fd17.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
-      "title": "Датский (звук)",
+      "title": "Click'n'Tile",
       "author": "Оскар",
       "categories": [
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "сценарий"
+      ],
       "id": "video-63785320e9d7",
       "src": "/videos/web/video-63785320e9d7.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Tattoo b-a with color",
-      "author": "",
+      "title": "Удаление тату",
+      "author": "Разное",
       "categories": [],
-      "tags": [],
+      "tags": [
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн",
+        "нарезка"
+      ],
       "id": "video-4f718dd46320",
       "src": "/videos/web/video-4f718dd46320.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     }
   ]
 }

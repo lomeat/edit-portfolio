@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
@@ -46,29 +46,53 @@ function sameLabel(a: string, b: string) {
   return a.toLocaleLowerCase('ru') === b.toLocaleLowerCase('ru');
 }
 
-function AddChoice({ label, options, onSelect, onCreate, disabled }: {
-  label: string; options: string[]; onSelect: (value: string) => void;
-  onCreate: (value: string) => void; disabled: boolean;
+function AddChoice({ label, options, selected, onToggle, onCreate, disabled, trigger = '+', triggerClass = 'pill-add' }: {
+  label: string; options: string[]; selected: string[]; onToggle: (value: string) => void;
+  onCreate: (value: string) => void; disabled: boolean; trigger?: string; triggerClass?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
+  const container = useRef<HTMLDivElement>(null);
+  const triggerButton = useRef<HTMLButtonElement>(null);
+  const dropdownId = useId();
+  const choices = [...options, ...selected].filter((option, index, values) => values.findIndex(value => sameLabel(value, option)) === index);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [open]);
+  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   const create = () => {
-    if (!value.trim()) return;
-    onCreate(value.trim()); setValue(''); setOpen(false);
+    if (disabled || !value.trim()) return;
+    onCreate(value.trim());
+    setValue('');
   };
-  return <span className={open ? 'add-choice add-choice--open' : 'add-choice'}>
-    <button className="pill-add" type="button" disabled={disabled} aria-label={label} aria-expanded={open} onClick={() => setOpen(previous => !previous)}>+</button>
-    {open && <span className="choice-popover">
-      <label>{label}<select value="" disabled={disabled} onChange={event => { if (event.target.value) { onSelect(event.target.value); setOpen(false); } }}>
-        <option value="">Выберите из списка</option>
-        {options.map(option => <option key={option} value={option}>{option}</option>)}
-      </select></label>
-      <span className="new-option"><input aria-label={`Новый пункт: ${label}`} value={value} disabled={disabled} placeholder="Или новый пункт" onChange={event => setValue(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); create(); } if (event.key === 'Escape') setOpen(false); }} />
+  return <div ref={container} className={open ? 'add-choice add-choice--open' : 'add-choice'} onKeyDown={event => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault(); event.stopPropagation(); setOpen(false); triggerButton.current?.focus();
+    }
+  }}>
+    <button ref={triggerButton} className={triggerClass} type="button" disabled={disabled} aria-label={label} aria-expanded={open} aria-controls={open ? dropdownId : undefined} onClick={() => setOpen(previous => !previous)}>{trigger}</button>
+    {open && <div id={dropdownId} className="choice-popover" role="group" aria-label={label}>
+      <p className="choice-title">{label}</p>
+      <div className="choice-options">
+        {choices.map(option => <label className="choice-option" key={option}>
+          <input type="checkbox" checked={selected.some(value => sameLabel(value, option))} disabled={disabled} onChange={() => onToggle(option)} />
+          <span>{option}</span>
+        </label>)}
+        {!choices.length && <p className="choice-empty">Пока нет вариантов — добавьте первый.</p>}
+      </div>
+      <div className="choice-create">
+        <input aria-label={`Новый пункт: ${label}`} value={value} disabled={disabled} placeholder="Новый пункт" onChange={event => setValue(event.target.value)} onKeyDown={event => {
+          if (event.key === 'Enter') { event.preventDefault(); create(); }
+        }} />
         <button type="button" disabled={disabled || !value.trim()} onClick={create}>Добавить</button>
-      </span>
-      <button type="button" className="text-button" onClick={() => setOpen(false)}>Закрыть</button>
-    </span>}
-  </span>;
+      </div>
+    </div>}
+  </div>;
 }
 
 function Preview({ src, title }: { src: string; title: string }) {
@@ -99,9 +123,7 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
 }) {
   const previewSrc = media?.prepared ? reel.src : media?.source ? '/videos/' + encodeURIComponent(media.source) : '';
   const missingAuthor = !reel.author.trim();
-  const [editingAuthor, setEditingAuthor] = useState(false);
-  const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author) && !reel.categories.some(value => sameLabel(value, option)));
-  const tagOptions = options.tags.filter(option => !reel.tags.some(value => sameLabel(value, option)));
+  const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author));
   return <article className={`reel-card${missingAuthor ? ' reel-card--error' : ''}`} aria-label={reel.title || 'Работа без названия'}>
     <Preview src={previewSrc} title={reel.title} />
     <div className="card-body">
@@ -110,17 +132,15 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
       <fieldset disabled={disabled}>
         <div className="card-field-label">Типы · автор первым</div>
         <div className="pills pills--categories">
-          {reel.author ? <span className="pill pill--author"><button type="button" className="pill-value" aria-label={`Изменить автора ${reel.author}`} onClick={() => setEditingAuthor(previous => !previous)}>{reel.author}</button><button type="button" className="pill-remove" aria-label={`Убрать автора ${reel.author} у этого ролика`} onClick={() => update({ author: '' })}>×</button></span>
-            : <button type="button" className="pill missing-author" onClick={() => setEditingAuthor(previous => !previous)}>+ Автор</button>}
+          <AddChoice label="Выбрать автора" options={options.authors} selected={reel.author ? [reel.author] : []} onToggle={value => update({ author: sameLabel(value, reel.author) ? '' : value })} onCreate={value => addOption('authors', value)} disabled={disabled} trigger={reel.author || '+ Автор'} triggerClass={reel.author ? 'pill author-trigger' : 'pill author-trigger missing-author'} />
           {reel.categories.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тип ${value}`} onClick={() => update({ categories: reel.categories.filter(item => item !== value) })}>×</button></span>)}
-          <AddChoice label="Добавить тип" options={categoryOptions} onSelect={value => update({ categories: [...reel.categories, value] })} onCreate={value => addOption('categories', value)} disabled={disabled} />
+          <AddChoice label="Типы ролика" options={categoryOptions} selected={reel.categories} onToggle={value => update({ categories: reel.categories.some(item => sameLabel(item, value)) ? reel.categories.filter(item => !sameLabel(item, value)) : [...reel.categories, value] })} onCreate={value => addOption('categories', value)} disabled={disabled} />
         </div>
-        {editingAuthor && <div className="author-picker"><label>Автор<select value={reel.author} onChange={event => { update({ author: event.target.value }); setEditingAuthor(false); }}><option value="">Не задан</option>{options.authors.map(author => <option key={author} value={author}>{author}</option>)}</select></label><AddChoice label="Новый автор" options={[]} onSelect={value => update({ author: value })} onCreate={value => { addOption('authors', value); setEditingAuthor(false); }} disabled={disabled} /></div>}
         <div className="card-field-label">Выполненные работы</div>
         <div className="pills pills--tags">
           <select className="difficulty-pill" data-difficulty={reel.difficulty || ''} aria-label={`Сложность ролика «${reel.title}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
           {reel.tags.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тег ${value}`} onClick={() => update({ tags: reel.tags.filter(item => item !== value) })}>×</button></span>)}
-          <AddChoice label="Добавить тег" options={tagOptions} onSelect={value => update({ tags: [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
+          <AddChoice label="Теги выполненных работ" options={options.tags} selected={reel.tags} onToggle={value => update({ tags: reel.tags.some(item => sameLabel(item, value)) ? reel.tags.filter(item => !sameLabel(item, value)) : [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
         </div>
       </fieldset>
       <p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p>

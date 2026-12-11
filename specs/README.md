@@ -21,7 +21,7 @@
 
 | [Усложнение скачивания работ](video-download-deterrence.md) | 1 | approved |
 
-| [Каталог работ и удаление авторов](admin-catalog.md) | 1 | approved |
+| [Каталог работ и удаление авторов](admin-catalog.md) | 2 | approved |
 
 ## Формат документа
 

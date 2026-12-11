@@ -21,7 +21,7 @@
 
 | [Усложнение скачивания работ](video-download-deterrence.md) | 1 | completed; device acceptance pending |
 
-| [Каталог работ и удаление авторов](admin-catalog.md) | 1 | implemented; user acceptance pending |
+| [Каталог работ и удаление авторов](admin-catalog.md) | 2 | implemented; user acceptance pending |
 
 ## Формат документа
 

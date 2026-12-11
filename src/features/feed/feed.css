@@ -23,6 +23,7 @@
   overflow: clip;
   overscroll-behavior: none;
   touch-action: none;
+  -webkit-touch-callout: none;
   outline: none;
   user-select: none;
   cursor: pointer;
@@ -132,6 +133,10 @@ video {
   object-fit: contain;
   object-position: center;
   background: #090909;
+}
+.feed video {
+  pointer-events: none;
+  -webkit-touch-callout: none;
 }
 .reel-info {
   position: absolute;

@@ -97,6 +97,8 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       data-active-id={reels[position.index]?.id}
       data-muted={muted}
       onClick={event => toggleSoundFromInput(event.detail)}
+      onContextMenu={event => event.preventDefault()}
+      onDragStart={event => event.preventDefault()}
       onKeyDown={event => {
         if (event.target === event.currentTarget && (event.key === ' ' || event.key === 'Enter')) {
           event.preventDefault();
@@ -130,6 +132,8 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                 loop
                 playsInline
                 muted
+                controls={false}
+                controlsList="nodownload noremoteplayback"
                 preload={role >= 0 ? 'auto' : 'metadata'}
                 disablePictureInPicture
                 disableRemotePlayback

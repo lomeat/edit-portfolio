@@ -19,6 +19,8 @@
 | [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | approved |
 | [Локальная панель работ](local-admin.md) | 1 | approved |
 
+| [Усложнение скачивания работ](video-download-deterrence.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

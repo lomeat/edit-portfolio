@@ -19,6 +19,8 @@
 | [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | in-progress |
 | [Локальная панель работ](local-admin.md) | 1 | in-progress |
 
+| [Усложнение скачивания работ](video-download-deterrence.md) | 1 | completed; device acceptance pending |
+
 ## Формат документа
 
 ```markdown

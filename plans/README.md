@@ -16,6 +16,7 @@
 | [Темы и выполненные работы](reel-tags.md) | 2 | in-progress |
 | [Заголовок портфолио](portfolio-header.md) | 1 | in-progress |
 | [Подсказка и индикатор звука](reels-sound-controls.md) | 1 | in-progress |
+| [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | in-progress |
 
 ## Формат документа
 

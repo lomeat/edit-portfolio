@@ -16,6 +16,7 @@
 | [Темы и выполненные работы](reel-tags.md) | 2 | approved |
 | [Заголовок портфолио](portfolio-header.md) | 1 | approved |
 | [Подсказка и индикатор звука](reels-sound-controls.md) | 1 | approved |
+| [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | approved |
 
 ## Формат документа
 

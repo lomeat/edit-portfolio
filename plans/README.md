@@ -23,6 +23,8 @@
 
 | [Каталог работ и удаление авторов](admin-catalog.md) | 3 | implemented; user acceptance pending |
 
+| [Живой каталог и автосохранение](admin-live-catalog.md) | 1 | in-progress |
+
 ## Формат документа
 
 ```markdown

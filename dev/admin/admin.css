@@ -133,3 +133,9 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
   input, select, .card-title, .choice-create input { font-size: 16px; }
   .catalog { gap: 18px; }
 }
+.save-state[data-error='true'] { color: #ffb3c0; }
+.save-error { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; }
+.save-error > span { flex: 1 1 300px; }
+.save-error button { font-size: 12px; min-height: 34px; }
+.card-title[aria-invalid='true'] { border-bottom-color: #bf6475; }
+.field-error { color: #ffb3c0; font-size: 11px; margin: -7px 0 12px; }

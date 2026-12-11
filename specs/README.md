@@ -23,6 +23,8 @@
 
 | [Каталог работ и удаление авторов](admin-catalog.md) | 3 | approved |
 
+| [Живой каталог и автосохранение](admin-live-catalog.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

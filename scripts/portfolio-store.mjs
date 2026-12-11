@@ -62,8 +62,11 @@ export function createPortfolioStore(root) {
 
   async function reconcile(sources) {
     const portfolio = JSON.parse(await readFile(filename, 'utf8'));
-    const known = new Set(portfolio.reels.map(reel => reel.id));
-    let changed = false;
+    const active = new Set(sources.map(source => source.id));
+    const retained = portfolio.reels.filter(reel => active.has(reel.id));
+    let changed = retained.length !== portfolio.reels.length;
+    portfolio.reels = retained;
+    const known = new Set(retained.map(reel => reel.id));
     for (const source of sources) {
       if (known.has(source.id)) continue;
       const suggested = suggestMetadata(source.source);

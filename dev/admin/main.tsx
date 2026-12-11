@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
 import { removeAuthor } from './metadata-editing.mjs';
+import { mergeSavedPortfolio, reconcileCatalog } from './autosave-state.mjs';
 
 type Difficulty = 'сложный' | 'средний' | 'простой';
 type Options = { authors: string[]; categories: string[]; tags: string[] };
@@ -35,9 +36,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/__admin/api/${path}`, init);
   const value = await response.json();
   if (!response.ok) {
-    throw new Error(value.error || (response.status === 409
+    throw Object.assign(new Error(value.error || (response.status === 409
       ? 'Данные изменились в другой вкладке. Ваши правки сохранены в этой форме. Обновите список с диска перед повторным редактированием.'
-      : 'Не удалось выполнить запрос.'));
+      : 'Не удалось выполнить запрос.')), { status: response.status });
   }
   return value;
 }
@@ -186,7 +187,8 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
     <Preview src={previewSrc} title={reel.title} />
     <div className="card-body">
       <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span>{missingAuthor && <strong>Укажите автора</strong>}</div>
-      <input className="card-title" aria-label={`Название ролика «${reel.title}»`} disabled={disabled} value={reel.title} placeholder="Название ролика" onChange={event => update({ title: event.target.value })} />
+      <input className="card-title" aria-invalid={!reel.title.trim()} aria-label={`Название ролика «${reel.title}»`} disabled={disabled} value={reel.title} placeholder="Название ролика" onChange={event => update({ title: event.target.value })} />
+      {!reel.title.trim() && <p className="field-error">Укажите название — изменения ожидают сохранения</p>}
       <fieldset disabled={disabled}>
         <div className="card-field-label">Типы · автор первым</div>
         <div className="pills pills--categories">
@@ -211,141 +213,208 @@ function Admin() {
   const [draft, setDraft] = useState<Portfolio | null>(null);
   const [search, setSearch] = useState('');
   const [onlyMissingAuthors, setOnlyMissingAuthors] = useState(false);
-  const [busy, setBusy] = useState<'loading' | 'saving' | 'uploading' | ''>('loading');
+  const [busy, setBusy] = useState<'loading' | 'uploading' | ''>('loading');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [uploads, setUploads] = useState<UploadResult[]>([]);
   const [uploadName, setUploadName] = useState('');
   const [newAuthor, setNewAuthor] = useState('');
-  const dirty = Boolean(draft && data && portfolioSignature(draft) !== portfolioSignature(data));
-  const dirtyRef = useRef(dirty);
-  dirtyRef.current = dirty;
+  const baseRef = useRef<Portfolio | null>(null);
+  const draftRef = useRef<Portfolio | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inFlight = useRef(false);
+  const synchronizing = useRef(false);
+  const catalogPending = useRef(false);
+  const blocked = useRef(false);
+  const busyRef = useRef(busy);
   const fileInput = useRef<HTMLInputElement>(null);
+  const mounted = useRef(true);
+  const dirty = Boolean(draft && data && portfolioSignature(draft) !== portfolioSignature(data));
   const running = Boolean(data?.job.running);
   const locked = Boolean(busy || running);
+  busyRef.current = busy;
 
-  const adopt = (state: State) => {
-    setData(state);
-    setDraft({ revision: state.revision, options: state.options, reels: state.reels });
-  };
-
-  const refresh = async (initial = false) => {
-    if (!initial && dirtyRef.current && !window.confirm('Загрузить данные с диска и сбросить несохранённые правки?')) return;
-    setBusy('loading');
-    setError('');
-    setNotice('');
+  function isDirty() {
+    return Boolean(baseRef.current && draftRef.current && portfolioSignature(baseRef.current) !== portfolioSignature(draftRef.current));
+  }
+  function operation(next: typeof busy) { busyRef.current = next; setBusy(next); }
+  function publishDraft(next: Portfolio) { draftRef.current = next; setDraft(next); }
+  function adopt(state: State) {
+    baseRef.current = state;
+    draftRef.current = { revision: state.revision, options: state.options, reels: state.reels };
+    setData(state); setDraft(draftRef.current);
+  }
+  function scheduleSave(delay = 0) {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => { saveTimer.current = null; void saveCurrent(); }, delay);
+  }
+  function applyServer(state: State) {
+    const base = baseRef.current;
+    const current = draftRef.current;
+    if (!base || !current || !isDirty() || portfolioSignature(current) === portfolioSignature(state)) {
+      adopt(state); return true;
+    }
+    const result = reconcileCatalog<Portfolio>(base, current, state);
+    baseRef.current = result.base;
+    setData({ ...state, ...result.base });
+    publishDraft(result.draft);
+    if (!result.canRebase) {
+      blocked.current = true;
+      setSaveError('Данные изменились в другой вкладке. Ваш черновик сохранён; автосохранение остановлено, чтобы не затереть чужие правки.');
+    }
+    return result.canRebase;
+  }
+  async function syncCatalog() {
+    if (inFlight.current || synchronizing.current) { catalogPending.current = true; return false; }
+    synchronizing.current = true;
     try {
       const state = await request<State>('state');
-      adopt(state);
-      if (initial) {
+      if (!mounted.current) return false;
+      const safe = applyServer(state);
+      if (state.job.error) setError(state.job.error);
+      if (safe && !blocked.current && isDirty()) scheduleSave();
+      return safe;
+    } catch (caught) {
+      if (mounted.current) setError(caught instanceof Error ? caught.message : 'Не удалось обновить каталог.');
+      return false;
+    } finally {
+      synchronizing.current = false;
+      if (catalogPending.current && mounted.current) { catalogPending.current = false; void syncCatalog(); }
+    }
+  }
+  async function saveCurrent() {
+    if (!mounted.current || blocked.current || !isDirty() || !baseRef.current || !draftRef.current) return;
+    if (inFlight.current) return; // Its completion will drain newer edits.
+    if (synchronizing.current || busyRef.current) { scheduleSave(100); return; }
+    if (draftRef.current.reels.some(reel => !reel.title.trim())) return;
+    const sent: Portfolio = { ...draftRef.current, revision: baseRef.current.revision };
+    inFlight.current = true;
+    setSaving(true);
+    try {
+      const state = await request<State>('state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent) });
+      if (!mounted.current) return;
+      const current = draftRef.current ?? sent;
+      baseRef.current = state;
+      setData(state);
+      publishDraft(mergeSavedPortfolio<Portfolio>(sent, current, state));
+      setSaveError('');
+    } catch (caught) {
+      if (!mounted.current) return;
+      blocked.current = true;
+      if (caught instanceof Error && 'status' in caught && caught.status === 409) {
         try {
-          const saved = sessionStorage.getItem(DRAFT_KEY);
-          if (saved) {
-            const recovered = JSON.parse(saved) as { draft: Portfolio; base: Portfolio };
-            if (recovered.draft?.reels && recovered.base?.reels && portfolioSignature(recovered.draft) !== portfolioSignature(state)) {
-              setData({ ...state, revision: recovered.base.revision, options: recovered.base.options, reels: recovered.base.reels });
-              setDraft(recovered.draft);
-              setNotice('Восстановлены несохранённые изменения этой вкладки.');
-              if (recovered.draft.revision !== state.revision) setError('Данные на диске изменились. Ваш черновик восстановлен. Обновите список с диска, если хотите начать с сохранённой версии.');
-            } else sessionStorage.removeItem(DRAFT_KEY);
-          }
-        } catch { /* The editor also works when session storage is unavailable. */ }
-      } else {
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* No persistent draft to clear. */ }
+          const state = await request<State>('state');
+          if (mounted.current && applyServer(state)) { blocked.current = false; setSaveError(''); }
+        } catch { setSaveError('Не удалось сверить изменения каталога. Черновик сохранён. Повторите попытку.'); }
+      } else setSaveError(caught instanceof Error ? caught.message : 'Не удалось сохранить изменения. Черновик сохранён.');
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) {
+        setSaving(false);
+        if (catalogPending.current) { catalogPending.current = false; await syncCatalog(); }
+        if (!blocked.current && isDirty()) scheduleSave();
       }
     }
-    catch (error) { setError(error instanceof Error ? error.message : 'Не удалось загрузить список.'); }
-    finally { setBusy(''); }
-  };
-
-  useEffect(() => { void refresh(true); }, []);
+  }
+  async function retrySave() {
+    if (inFlight.current || synchronizing.current) return;
+    blocked.current = false;
+    setSaveError(''); setError('');
+    if (await syncCatalog()) { if (!blocked.current) scheduleSave(); }
+    else { blocked.current = true; setSaveError(previous => previous || 'Не удалось проверить сохранённые данные. Черновик остаётся в этой вкладке.'); }
+  }
+  async function discardDraft() {
+    if (inFlight.current || !window.confirm('Загрузить сохранённую версию и сбросить локальный черновик?')) return;
+    try { adopt(await request<State>('state')); blocked.current = false; setSaveError(''); setError(''); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось загрузить данные.'); }
+  }
+  async function initialLoad() {
+    operation('loading'); setError('');
+    try {
+      const state = await request<State>('state');
+      if (!mounted.current) return;
+      let recovered: { draft: Portfolio; base: Portfolio } | null = null;
+      try { recovered = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch { /* Storage is optional. */ }
+      if (recovered?.draft?.reels && recovered.base?.reels && portfolioSignature(recovered.draft) !== portfolioSignature(state)) {
+        baseRef.current = recovered.base; draftRef.current = recovered.draft;
+        applyServer(state);
+        setNotice('Восстановлены изменения этой вкладки.');
+      } else adopt(state);
+    } catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось загрузить список.'); }
+    finally { if (mounted.current) { operation(''); if (!blocked.current && isDirty()) scheduleSave(350); } }
+  }
+  useEffect(() => {
+    mounted.current = true;
+    void initialLoad();
+    const changed = () => { void syncCatalog(); };
+    import.meta.hot?.on('admin:catalog-changed', changed);
+    return () => {
+      mounted.current = false;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      import.meta.hot?.off('admin:catalog-changed', changed);
+    };
+  }, []);
+  useEffect(() => {
+    const timer = window.setInterval(() => { if (!busyRef.current) void syncCatalog(); }, running ? 2000 : 5000);
+    return () => window.clearInterval(timer);
+  }, [running]);
   useEffect(() => {
     if (!data || !draft) return;
     try {
-      if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, base: { revision: data.revision, options: data.options, reels: data.reels } }));
+      if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, base: baseRef.current }));
       else sessionStorage.removeItem(DRAFT_KEY);
-    } catch { /* The on-screen draft remains usable when storage is full or disabled. */ }
+    } catch { /* The in-memory draft still works when storage is unavailable. */ }
   }, [data, draft, dirty]);
   useEffect(() => {
-    if (!running) return;
-    let cancelled = false;
-    let reading = false;
-    const timer = window.setInterval(async () => {
-      if (reading) return;
-      reading = true;
-      try {
-        const state = await request<State>('state');
-        if (cancelled) return;
-        if (!dirtyRef.current) adopt(state);
-        else setData(previous => previous ? { ...previous, media: state.media, job: state.job } : previous);
-        if (state.job.error) setError(state.job.error);
-      } catch (error) {
-        if (!cancelled) setError(error instanceof Error ? error.message : 'Не удалось узнать статус подготовки.');
-      } finally { reading = false; }
-    }, 2000);
-    return () => { cancelled = true; window.clearInterval(timer); };
-  }, [running]);
-  useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (!dirtyRef.current) return;
-      event.preventDefault();
-      event.returnValue = '';
+      if (!isDirty()) return;
+      event.preventDefault(); event.returnValue = '';
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  const updateReel = (reelId: string, patch: Partial<Reel>) => {
-    setDraft(previous => previous ? { ...previous, reels: previous.reels.map(reel => reel.id === reelId ? { ...reel, ...patch } : reel) } : previous);
+  function updateReel(reelId: string, patch: Partial<Reel>) {
+    const current = draftRef.current;
+    if (!current || locked) return;
+    publishDraft({ ...current, reels: current.reels.map(reel => reel.id === reelId ? { ...reel, ...patch } : reel) });
     setNotice('');
-  };
-
-  const addOption = (kind: keyof Options, value: string, reelId?: string) => {
-    if (!draft) return;
-    const cleaned = value.trim();
-    if (!cleaned) return;
-    const normalized = kind === 'authors' ? cleaned : cleaned.toLocaleLowerCase('ru');
-    const existing = draft.options[kind].find(option => sameLabel(option, normalized));
+    scheduleSave('title' in patch ? 350 : 0);
+  }
+  function addOption(kind: keyof Options, value: string, reelId?: string) {
+    const current = draftRef.current;
+    if (!current || locked || !value.trim()) return;
+    const normalized = kind === 'authors' ? value.trim() : value.trim().toLocaleLowerCase('ru');
+    const existing = current.options[kind].find(option => sameLabel(option, normalized));
     const chosen = existing || normalized;
-    setDraft(previous => {
-      if (!previous) return previous;
-      const options = existing ? previous.options : { ...previous.options, [kind]: [...previous.options[kind], chosen] };
-      const reels = previous.reels.map(reel => {
+    publishDraft({
+      ...current,
+      options: existing ? current.options : { ...current.options, [kind]: [...current.options[kind], chosen] },
+      reels: current.reels.map(reel => {
         if (reel.id !== reelId) return reel;
         if (kind === 'authors') return { ...reel, author: chosen };
-        if (reel[kind].some(option => sameLabel(option, chosen))) return reel;
-        return { ...reel, [kind]: [...reel[kind], chosen] };
-      });
-      return { ...previous, options, reels };
+        return reel[kind].some(option => sameLabel(option, chosen)) ? reel : { ...reel, [kind]: [...reel[kind], chosen] };
+      }),
     });
-    setNotice('');
-  };
-
-  const deleteAuthor = (author: string) => {
-    if (!draft || locked) return;
-    const result = removeAuthor(draft, author);
-    setDraft(result.portfolio);
+    setNotice(''); scheduleSave();
+  }
+  function deleteAuthor(author: string) {
+    const current = draftRef.current;
+    if (!current || locked) return;
+    const result = removeAuthor(current, author);
+    publishDraft(result.portfolio);
     setNotice(result.replacement
-      ? `Автор «${author}» удалён. В ${result.affected} работах заменён на «${result.replacement}». Сохраните изменения.`
-      : `Автор «${author}» удалён. В ${result.affected} работах автор снят — карточки выделены для настройки. Сохраните изменения.`);
-  };
-
-  const save = async () => {
-    if (!draft || locked) return;
-    setBusy('saving'); setError(''); setNotice('');
-    try {
-      adopt(await request<State>('state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }));
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* No persistent draft to clear. */ }
-      setNotice('Изменения сохранены в проекте.');
-    } catch (error) { setError(error instanceof Error ? error.message : 'Не удалось сохранить изменения.'); }
-    finally { setBusy(''); }
-  };
-
-  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
+      ? `Автор «${author}» удалён. В ${result.affected} работах заменён на «${result.replacement}».`
+      : `Автор «${author}» удалён. В ${result.affected} работах автор снят — карточки выделены для настройки.`);
+    scheduleSave();
+  }
+  async function upload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
-    if (!files.length || locked || dirty) return;
-    setBusy('uploading'); setError(''); setNotice(''); setUploads([]);
+    if (!files.length || locked || isDirty() || inFlight.current) return;
+    operation('uploading'); setError(''); setNotice(''); setUploads([]);
     const results: UploadResult[] = [];
     for (const file of files) {
       setUploadName(file.name);
@@ -354,27 +423,25 @@ function Admin() {
           method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file,
         });
         results.push({ name: file.name });
-      } catch (error) { results.push({ name: file.name, error: error instanceof Error ? error.message : 'Ошибка загрузки' }); }
+      } catch (caught) { results.push({ name: file.name, error: caught instanceof Error ? caught.message : 'Ошибка загрузки' }); }
       setUploads([...results]);
     }
-    try { adopt(await request<State>('state')); }
-    catch (error) { setError(error instanceof Error ? error.message : 'Обновите список после загрузки.'); }
-    setUploadName(''); setBusy('');
+    await syncCatalog();
+    setUploadName(''); operation('');
     const accepted = results.filter(result => !result.error).length;
     setNotice(accepted ? `Загружено файлов: ${accepted}. Запустите подготовку, чтобы добавить их в ленту.` : 'Новые файлы не добавлены. Посмотрите результат загрузки.');
-  };
+  }
+  async function prepare() {
+    if (locked || isDirty() || inFlight.current) return;
+    setError(''); setNotice(''); operation('loading');
+    try { applyServer(await request<State>('prepare', { method: 'POST' })); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось начать подготовку.'); }
+    finally { operation(''); }
+  }
 
-  const prepare = async () => {
-    if (locked || dirty) return;
-    setError(''); setNotice(''); setBusy('loading');
-    try { adopt(await request<State>('prepare', { method: 'POST' })); }
-    catch (error) { setError(error instanceof Error ? error.message : 'Не удалось начать подготовку.'); }
-    finally { setBusy(''); }
-  };
-
-  if (!data || !draft) return <main className="startup">
+    if (!data || !draft) return <main className="startup">
     <h1>Работы портфолио</h1>
-    {error ? <><p role="alert">{error}</p><button onClick={() => void refresh(true)}>Повторить загрузку</button></> : <p role="status">Загрузка списка…</p>}
+    {error ? <><p role="alert">{error}</p><button onClick={() => void initialLoad()}>Повторить загрузку</button></> : <p role="status">Загрузка списка…</p>}
   </main>;
 
   const query = search.trim().toLocaleLowerCase('ru');
@@ -382,18 +449,20 @@ function Admin() {
   const preparedCount = data.media.filter(media => media.prepared).length;
   const missingAuthors = draft.reels.filter(reel => !reel.author.trim()).length;
   const mediaById = new Map(data.media.map(media => [media.id, media]));
+  const invalidTitles = draft.reels.some(reel => !reel.title.trim());
+  const saveState = saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : invalidTitles ? 'Укажите названия роликов' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
 
   return <div className="admin">
     <header className="admin-header">
       <div><a className="brand" href="/" target="_blank" rel="noreferrer">Мышб <span>@lomeat</span></a><h1>Работы портфолио</h1></div>
       <div className="header-actions">
         <a className="preview-link" href="/" target="_blank" rel="noreferrer">Открыть портфолио ↗</a>
-        <span className="save-state" aria-live="polite">{dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}</span>
-        <button className="primary" disabled={!dirty || locked} onClick={() => void save()}>{busy === 'saving' ? 'Сохраняю…' : 'Сохранить изменения'}</button>
+        <span className="save-state" data-error={Boolean(saveError || invalidTitles)} aria-live="polite">{saveState}</span>
       </div>
     </header>
     <div className="messages" aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
+      {saveError && <div className="error save-error" role="alert"><span>{saveError}</span><button type="button" disabled={saving || Boolean(busy)} onClick={() => void retrySave()}>Повторить попытку</button><button type="button" className="quiet" disabled={saving || Boolean(busy)} onClick={() => void discardDraft()}>Загрузить сохранённое</button></div>}
       {notice && <p className="success" role="status">{notice}</p>}
     </div>
     <main className="content">
@@ -401,10 +470,10 @@ function Admin() {
           <div><h2>Добавить видео</h2><p className="muted">Выберите видео одним пакетом. После загрузки подготовьте веб-копии, затем настройте работы.</p></div>
           <div className="import-actions">
             <input ref={fileInput} className="file-input" type="file" accept=".mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm" multiple onChange={event => void upload(event)} />
-            <button type="button" disabled={locked || dirty} onClick={() => fileInput.current?.click()}>{busy === 'uploading' ? 'Загрузка файлов…' : 'Выбрать видео'}</button>
-            <button type="button" disabled={locked || dirty || !data.media.some(media => !media.prepared)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
+            <button type="button" disabled={locked || dirty || saving} onClick={() => fileInput.current?.click()}>{busy === 'uploading' ? 'Загрузка файлов…' : 'Выбрать видео'}</button>
+            <button type="button" disabled={locked || dirty || saving || !data.media.some(media => !media.prepared)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
           </div>
-          {dirty && <p className="muted import-note">Перед добавлением файлов сохраните изменения.</p>}
+          {(dirty || saving) && <p className="muted import-note">{saveError ? 'Исправьте ошибку автосохранения перед добавлением файлов.' : invalidTitles ? 'Заполните пустые названия перед добавлением файлов.' : 'Изменения сохраняются автоматически — добавление файлов скоро станет доступно.'}</p>}
           {uploadName && <p role="status">Загружается {uploadName}</p>}
           {uploads.length > 0 && <details><summary>Результат загрузки · {uploads.length}</summary><ul className="upload-results">{uploads.map((file, index) => <li key={index} className={file.error ? 'failed' : ''}>{file.name} — {file.error || 'загружен'}</li>)}</ul></details>}
           {(running || data.job.logs.length > 0 || data.job.error) && <details className="job" open={running}>
@@ -421,7 +490,7 @@ function Admin() {
       <section className="catalog-tools" aria-label="Поиск и состояние работ">
         <label className="search">Найти работу<input type="search" value={search} placeholder="Название, автор или тег" onChange={event => setSearch(event.target.value)} /></label>
         <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>
-        <button className="quiet" disabled={locked} onClick={() => void refresh()}>Обновить с диска</button>
+        <button className="quiet" disabled={locked} onClick={() => void syncCatalog()}>Обновить с диска</button>
       </section>
       <section className="catalog" aria-label="Каталог работ">
         {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}

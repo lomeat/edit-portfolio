@@ -61,15 +61,17 @@ export async function discoverVideoSources(root) {
     registered.add(filename);
     ids.add(id);
   }
-  const serialized = JSON.stringify(sources, null, 2) + '\n';
+  // Only originals present in the folder belong to the active catalogue.
+  const active = sources.filter(entry => available.has(entry.source));
+  const serialized = JSON.stringify(active, null, 2) + '\n';
   let previous;
   try { previous = await readFile(registryPath, 'utf8'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (previous !== serialized) {
     await mkdir(path.dirname(registryPath), { recursive: true });
-    await writeJson(registryPath, sources);
+    await writeJson(registryPath, active);
   }
-  return sources;
+  return active;
 }
 
 const canonicalAuthors = new Map([

@@ -46,6 +46,10 @@ export function localAdminPlugin(root = defaultRoot) {
   let discovering = Promise.resolve([]);
   const store = createPortfolioStore(root);
   const job = { running: false, logs: [], error: null };
+  const originalsDirectory = path.resolve(root, 'public/videos');
+  const portfolioPath = path.resolve(root, 'src/data/portfolio.json');
+  const manifestPath = path.join(originalsDirectory, 'web/manifest.json');
+  const isOriginal = file => path.dirname(path.resolve(file)) === originalsDirectory && /\.(mp4|mov|m4v|webm)$/i.test(file);
 
   function discover() {
     const current = discovering.catch(() => []).then(() => discoverVideoSources(root));
@@ -118,8 +122,45 @@ export function localAdminPlugin(root = defaultRoot) {
   return {
     name: 'local-portfolio-admin',
     apply: 'serve',
+    hotUpdate(context) {
+      const file = path.resolve(context.file);
+      if (file !== portfolioPath && file !== manifestPath && !isOriginal(file)) return;
+      // Vite's full-reload payload is not path selective for '/'. A custom event
+      // is consumed only by the public entry, keeping the editor and its draft alive.
+      if (this.environment?.name === 'client' && !isOriginal(file)) {
+        for (const module of context.modules) this.environment.moduleGraph.invalidateModule(module);
+        context.server.ws.send({ type: 'custom', event: 'portfolio:updated', data: {} });
+        if (file === manifestPath) context.server.ws.send({ type: 'custom', event: 'admin:catalog-changed', data: {} });
+      }
+      return [];
+    },
     configureServer(server) {
-      server.httpServer?.once('close', () => child?.kill());
+      let catalogueTimer;
+      let closed = false;
+      const changed = file => {
+        if (!isOriginal(file)) return;
+        clearTimeout(catalogueTimer);
+        catalogueTimer = setTimeout(async () => {
+          try {
+            await state();
+            if (!closed) {
+              server.ws.send({ type: 'custom', event: 'admin:catalog-changed', data: {} });
+            }
+          } catch (error) {
+            server.config.logger.error(`Не удалось обновить каталог: ${error.message}`);
+          }
+        }, 200);
+      };
+      server.watcher.on('add', changed).on('unlink', changed).on('change', changed);
+      server.httpServer?.once('close', () => {
+        closed = true;
+        clearTimeout(catalogueTimer);
+        server.watcher.off('add', changed).off('unlink', changed).off('change', changed);
+        child?.kill();
+      });
+      // Refresh stale rows even before the first editor request.
+      void state().catch(error => server.config.logger.error(`Не удалось прочитать каталог: ${error.message}`));
+
       server.middlewares.use((request, response, next) => {
         const url = new URL(request.url || '/', 'http://localhost');
         const adminPage = url.pathname === '/admin' || url.pathname === '/admin/';

@@ -6,3 +6,10 @@ import './styles.css';
 
 mountAudioDebug();
 void restoreVideoCache().then(() => createRoot(document.getElementById('root')!).render(<App />));
+
+// Metadata saves refresh the portfolio without reloading the separate admin page.
+if (import.meta.hot) {
+  const refreshPortfolio = () => window.location.reload();
+  import.meta.hot.on('portfolio:updated', refreshPortfolio);
+  import.meta.hot.dispose(() => import.meta.hot?.off('portfolio:updated', refreshPortfolio));
+}

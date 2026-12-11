@@ -1,5 +1,5 @@
 {
-  "revision": 366,
+  "revision": 504,
   "options": {
     "authors": [
       "Оскар",
@@ -108,24 +108,6 @@
       "author": "роберт"
     },
     {
-      "title": "Почему ребенок падает в fouette?",
-      "author": "Анна",
-      "categories": [
-        "танцы"
-      ],
-      "tags": [
-        "нарезка",
-        "моушн",
-        "звук",
-        "субтитры",
-        "цветокор"
-      ],
-      "id": "video-278c68ae0550",
-      "src": "/videos/web/video-278c68ae0550.mp4",
-      "descriptionMarkdown": "",
-      "difficulty": "средний"
-    },
-    {
       "title": "Типы турбулентности (неполный)",
       "author": "Разное",
       "categories": [
@@ -191,7 +173,7 @@
       "id": "video-e12591058861",
       "src": "/videos/web/video-e12591058861.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "средний"
     },
     {
       "title": "Пилатес для беременных",
@@ -385,27 +367,7 @@
       "id": "video-ff81e41e0f9a",
       "src": "/videos/web/video-ff81e41e0f9a.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
-    },
-    {
-      "title": "GPT Image 2.0",
-      "author": "Роки",
-      "categories": [
-        "эксперт"
-      ],
-      "tags": [
-        "ии автор",
-        "озвучка",
-        "сценарий",
-        "цветокор",
-        "субтитры",
-        "звук",
-        "моушн"
-      ],
-      "id": "video-d749535e69fe",
-      "src": "/videos/web/video-d749535e69fe.mp4",
-      "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "средний"
     },
     {
       "title": "1X",
@@ -684,10 +646,16 @@
       "title": "Сифон",
       "author": "Оскар",
       "categories": [
-        "ремонт",
-        "эксперт"
+        "эксперт",
+        "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-a3b266b0a338",
       "src": "/videos/web/video-a3b266b0a338.mp4",
       "descriptionMarkdown": "",
@@ -696,179 +664,340 @@
     {
       "title": "Типы домов",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-fc47a12329c7",
       "src": "/videos/web/video-fc47a12329c7.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Шкаф-купе",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-6622da68cb84",
       "src": "/videos/web/video-6622da68cb84.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Мичур (с ускорением)",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-aa3255871c7d",
       "src": "/videos/web/video-aa3255871c7d.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "1 или 2 этажа (музыка-20)",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-a713472f8627",
       "src": "/videos/web/video-a713472f8627.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Говно",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-f87d3eea7dec",
       "src": "/videos/web/video-f87d3eea7dec.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Ненужные вещи",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-1a0377bbea46",
       "src": "/videos/web/video-1a0377bbea46.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Опасный материал",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-c36bc2cd2f9c",
       "src": "/videos/web/video-c36bc2cd2f9c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Продать квартиру",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-57690a3dcc7c",
       "src": "/videos/web/video-57690a3dcc7c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Минимализм",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-7fbfd51e536a",
       "src": "/videos/web/video-7fbfd51e536a.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Плохо-хорошо 1 4",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-89a0b9649f2e",
       "src": "/videos/web/video-89a0b9649f2e.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Плохо-хорошо 2 4",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-a63e0cfda720",
       "src": "/videos/web/video-a63e0cfda720.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Покупка дома",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "стройка"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-7ab72040513d",
       "src": "/videos/web/video-7ab72040513d.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Ремонт мужчин (чикен)",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-695688344499",
       "src": "/videos/web/video-695688344499.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "ПОРТ балет 4",
+      "title": "Упражнения для fouette",
       "author": "Анна",
       "categories": [
         "танцы"
       ],
-      "tags": [],
+      "tags": [
+        "нарезка",
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-f5f9e06c4169",
       "src": "/videos/web/video-f5f9e06c4169.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "ПОРТ ремонт",
-      "author": "Анна",
+      "title": "План квартиры (неполный)",
+      "author": "Разное",
       "categories": [
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры"
+      ],
       "id": "video-36e24124b62e",
       "src": "/videos/web/video-36e24124b62e.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
-      "title": "ПОРТ фуэте",
+      "title": "Почему ребенок падает в fouette?",
       "author": "Анна",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "танцы"
+      ],
+      "tags": [
+        "нарезка",
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-41d2f538e9b7",
       "src": "/videos/web/video-41d2f538e9b7.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Страх - 5 - длинный пока, фикс",
-      "author": "поюров",
-      "categories": [],
-      "tags": [],
-      "id": "video-0bdeea407dae",
-      "src": "/videos/web/video-0bdeea407dae.mp4",
-      "descriptionMarkdown": ""
-    },
-    {
-      "title": "85 лет арбузы - фикс подложки",
+      "title": "85 лет",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "бизнес"
+      ],
+      "tags": [
+        "нарезка",
+        "звук",
+        "моушн",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-a599a72515b6",
       "src": "/videos/web/video-a599a72515b6.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Тико фикс сабов",
+      "title": "Тико",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "бизнес"
+      ],
+      "tags": [
+        "нарезка",
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-838d60f8bbcf",
       "src": "/videos/web/video-838d60f8bbcf.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Рилс 11",
@@ -956,85 +1085,170 @@
       "difficulty": "простой"
     },
     {
-      "title": "PORT pourov 3",
+      "title": "Ребенок",
       "author": "поюров",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "нарезка",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-36f3b5ddc6eb",
       "src": "/videos/web/video-36f3b5ddc6eb.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "PORT pourov 5 fear",
+      "title": "Больше страхи",
       "author": "поюров",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "нарезка"
+      ],
       "id": "video-035ea8cc4841",
       "src": "/videos/web/video-035ea8cc4841.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "PORT pourov 6",
+      "title": "Быстрая перезагрузка",
       "author": "поюров",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "нарезка"
+      ],
       "id": "video-e3a7f2d69c4e",
       "src": "/videos/web/video-e3a7f2d69c4e.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "PORT pourov 7",
+      "title": "Чувства",
       "author": "поюров",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "нарезка"
+      ],
       "id": "video-744b30c5ac3f",
       "src": "/videos/web/video-744b30c5ac3f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "PORT pourov 8",
+      "title": "100 отказов",
       "author": "поюров",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "нарезка"
+      ],
       "id": "video-49048e312975",
       "src": "/videos/web/video-49048e312975.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "PORT vlad 4 images",
+      "title": "GPT Image 2.0",
       "author": "Роки",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "сценарий",
+        "озвучка",
+        "ии автор"
+      ],
       "id": "video-0ad7e9be195f",
       "src": "/videos/web/video-0ad7e9be195f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
-      "title": "PORT vlad 5 pomelli",
+      "title": "Pomelli",
       "author": "Роки",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "сценарий",
+        "озвучка",
+        "ии автор"
+      ],
       "id": "video-c69085bdf925",
       "src": "/videos/web/video-c69085bdf925.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Robert freshpizzawheels",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог",
+        "бизнес"
+      ],
+      "tags": [
+        "нарезка",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-1e94118f028a",
       "src": "/videos/web/video-1e94118f028a.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Scarface",
       "author": "роберт",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "влог"
+      ],
+      "tags": [
+        "нарезка",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "сценарий"
+      ],
       "id": "video-6a0c3497360c",
       "src": "/videos/web/video-6a0c3497360c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Сингапур",
@@ -1076,34 +1290,58 @@
       "title": "Покупка квартиры",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-a3bb802222dd",
       "src": "/videos/web/video-a3bb802222dd.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Телевизор",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-935506cdf307",
       "src": "/videos/web/video-935506cdf307.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Бабушким ремонт",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-5afbd7584291",
       "src": "/videos/web/video-5afbd7584291.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Realestate рилс 2",
@@ -1194,32 +1432,58 @@
       "title": "Плинтус",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-43d8623bd995",
       "src": "/videos/web/video-43d8623bd995.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Потоп",
       "author": "Оскар",
       "categories": [
+        "эксперт",
         "ремонт"
       ],
-      "tags": [],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-9adc73893630",
       "src": "/videos/web/video-9adc73893630.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "1126",
       "author": "Оскар",
-      "categories": [],
-      "tags": [],
+      "categories": [
+        "эксперт",
+        "ремонт"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-0ce5964f1714",
       "src": "/videos/web/video-0ce5964f1714.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
       "title": "Хогвартс в Японии",
@@ -1295,7 +1559,9 @@
     {
       "title": "Удаление тату",
       "author": "Разное",
-      "categories": [],
+      "categories": [
+        "реклама"
+      ],
       "tags": [
         "сценарий",
         "цветокор",

@@ -27,6 +27,8 @@
 
 | [Общие типы и теги](admin-vocabularies.md) | 1 | approved |
 
+| [Слияние черновика](admin-merge.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

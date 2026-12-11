@@ -27,6 +27,8 @@
 
 | [Общие типы и теги](admin-vocabularies.md) | 1 | implemented; user acceptance pending |
 
+| [Слияние черновика](admin-merge.md) | 1 | implemented; user merge pending |
+
 ## Формат документа
 
 ```markdown

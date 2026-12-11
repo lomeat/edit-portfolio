@@ -48,3 +48,36 @@ export function reconcileCatalog(base, current, server) {
   };
   return { canRebase, base: canRebase ? server : base, draft };
 }
+
+const editableReelFields = ['title', 'author', 'categories', 'tags', 'difficulty', 'descriptionMarkdown'];
+
+// Compare each editable field against the common base. Arrays stay atomic:
+// combining labels by union could silently undo a deliberate rename/removal.
+export function mergeThreeWay(base, local, server) {
+  const conflicts = [];
+  function mergeField(reelId, field, before, mine, theirs) {
+    if (same(mine, before)) return theirs;
+    if (same(theirs, before) || same(mine, theirs)) return mine;
+    conflicts.push({ reelId, field, local: mine, server: theirs });
+    return mine;
+  }
+  const baseRows = new Map(base.reels.map(reel => [reel.id, reel]));
+  const localRows = new Map(local.reels.map(reel => [reel.id, reel]));
+  const reels = server.reels.map(theirs => {
+    const mine = localRows.get(theirs.id);
+    if (!mine) return { ...theirs };
+    const before = baseRows.get(theirs.id);
+    const merged = { ...theirs };
+    for (const field of editableReelFields) {
+      if (field in theirs || field in mine || (before && field in before)) {
+        merged[field] = mergeField(theirs.id, field, before?.[field], mine[field], theirs[field]);
+      }
+    }
+    return merged;
+  });
+  const options = { ...server.options };
+  for (const field of ['authors', 'categories', 'tags']) {
+    options[field] = mergeField(null, field, base.options[field], local.options[field], server.options[field]);
+  }
+  return { draft: { ...server, revision: server.revision, options, reels }, conflicts };
+}

@@ -7,3 +7,14 @@ export function mergeSavedPortfolio<T extends PortfolioShape>(sent: T, current: 
 export function reconcileCatalog<T extends PortfolioShape>(base: T, current: T, server: T): {
   canRebase: boolean; base: T; draft: T;
 };
+
+export type MergeConflict = {
+  reelId: string | null;
+  field: string;
+  local: unknown;
+  server: unknown;
+};
+export function mergeThreeWay<T extends PortfolioShape>(base: T, local: T, server: T): {
+  draft: T;
+  conflicts: MergeConflict[];
+};

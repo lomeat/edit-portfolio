@@ -153,3 +153,12 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
 .vocabulary-edit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; }
 .vocabulary-edit input { flex: 1 1 140px; width: 180px; min-width: 0; min-height: 34px; margin: 0; padding: 6px 9px; }
 .vocabulary-edit button { min-height: 34px; padding: 5px 10px; }
+.merge-panel { padding: 18px; margin-bottom: 16px; border: 1px solid #9c6470; border-radius: 12px; background: #211b20; }
+.merge-panel > .muted { margin-top: 8px; }
+.merge-field { margin-top: 16px; padding-top: 14px; border-top: 1px solid #4d3540; }
+.merge-field h3 { margin: 0 0 10px; font-size: 14px; overflow-wrap: anywhere; }
+.merge-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.merge-versions > div { padding: 12px; border: 1px solid #4d4149; border-radius: 8px; background: #19171b; }
+.merge-versions p { margin-bottom: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.merge-versions button { width: 100%; }
+@media (max-width: 600px) { .merge-versions { grid-template-columns: minmax(0, 1fr); } }

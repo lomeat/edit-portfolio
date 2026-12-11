@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
 import { removeAuthor, removeVocabulary, renameVocabulary } from './metadata-editing.mjs';
-import { mergeSavedPortfolio, reconcileCatalog } from './autosave-state.mjs';
+import { mergeSavedPortfolio, mergeThreeWay, reconcileCatalog } from './autosave-state.mjs';
+import type { MergeConflict } from './autosave-state.mjs';
 
 type Difficulty = 'сложный' | 'средний' | 'простой';
 type Options = { authors: string[]; categories: string[]; tags: string[] };
@@ -264,6 +265,10 @@ function Admin() {
   const [busy, setBusy] = useState<'loading' | 'uploading' | ''>('loading');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [mergeConflicts, setMergeConflicts] = useState<MergeConflict[]>([]);
+  const conflictsRef = useRef<MergeConflict[]>([]);
+  const [merging, setMerging] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [uploads, setUploads] = useState<UploadResult[]>([]);
@@ -290,6 +295,7 @@ function Admin() {
   }
   function operation(next: typeof busy) { busyRef.current = next; setBusy(next); }
   function publishDraft(next: Portfolio) { draftRef.current = next; setDraft(next); }
+  function publishConflicts(next: MergeConflict[]) { conflictsRef.current = next; setMergeConflicts(next); }
   function adopt(state: State) {
     baseRef.current = state;
     draftRef.current = { revision: state.revision, options: state.options, reels: state.reels };
@@ -302,12 +308,25 @@ function Admin() {
   function applyServer(state: State) {
     const base = baseRef.current;
     const current = draftRef.current;
+    if (base && current && conflictsRef.current.length) {
+      // Keep choices pending even when polling observes a newer saved version.
+      // Only remove originals that no longer belong to the catalogue.
+      const currentRows = new Map(current.reels.map(reel => [reel.id, reel]));
+      const activeIds = new Set(state.reels.map(reel => reel.id));
+      const pending = conflictsRef.current.filter(conflict => conflict.reelId === null || activeIds.has(conflict.reelId));
+      publishConflicts(pending);
+      setData({ ...state, revision: base.revision, options: base.options, reels: base.reels });
+      publishDraft({ ...current, reels: state.reels.map(reel => currentRows.get(reel.id) ?? reel) });
+      blocked.current = true;
+      if (!pending.length) setSaveError('Работы с конфликтами удалены из папки. Нажмите «Объединить изменения», чтобы сверить оставшийся черновик.');
+      return false;
+    }
     if (!base || !current || !isDirty() || portfolioSignature(current) === portfolioSignature(state)) {
       adopt(state); return true;
     }
     const result = reconcileCatalog<Portfolio>(base, current, state);
     baseRef.current = result.base;
-    setData({ ...state, ...result.base });
+    setData({ ...state, revision: result.base.revision, options: result.base.options, reels: result.base.reels });
     publishDraft(result.draft);
     if (!result.canRebase) {
       blocked.current = true;
@@ -317,7 +336,7 @@ function Admin() {
   }
   async function syncCatalog() {
     if (inFlight.current || synchronizing.current) { catalogPending.current = true; return false; }
-    synchronizing.current = true;
+    synchronizing.current = true; setSyncing(true);
     try {
       const state = await request<State>('state');
       if (!mounted.current) return false;
@@ -329,7 +348,7 @@ function Admin() {
       if (mounted.current) setError(caught instanceof Error ? caught.message : 'Не удалось обновить каталог.');
       return false;
     } finally {
-      synchronizing.current = false;
+      synchronizing.current = false; setSyncing(false);
       if (catalogPending.current && mounted.current) { catalogPending.current = false; void syncCatalog(); }
     }
   }
@@ -368,26 +387,77 @@ function Admin() {
     }
   }
   async function retrySave() {
-    if (inFlight.current || synchronizing.current) return;
+    if (inFlight.current || synchronizing.current || conflictsRef.current.length) return;
     blocked.current = false;
     setSaveError(''); setError('');
     if (await syncCatalog()) { if (!blocked.current) scheduleSave(); }
     else { blocked.current = true; setSaveError(previous => previous || 'Не удалось проверить сохранённые данные. Черновик остаётся в этой вкладке.'); }
   }
   async function discardDraft() {
-    if (inFlight.current || !window.confirm('Загрузить сохранённую версию и сбросить локальный черновик?')) return;
-    try { adopt(await request<State>('state')); blocked.current = false; setSaveError(''); setError(''); }
+    if (inFlight.current || synchronizing.current || !window.confirm('Загрузить сохранённую версию и сбросить локальный черновик?')) return;
+    try { const state = await request<State>('state'); publishConflicts([]); adopt(state); blocked.current = false; setSaveError(''); setError(''); }
     catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось загрузить данные.'); }
+  }
+  function exportDraft() {
+    if (!draftRef.current || !baseRef.current) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify({
+      draft: draftRef.current, base: baseRef.current, conflicts: conflictsRef.current,
+    }, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = `portfolio-draft-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function mergeChanges() {
+    if (inFlight.current || synchronizing.current || busyRef.current || conflictsRef.current.length) return;
+    blocked.current = true;
+    synchronizing.current = true; setSyncing(true); setMerging(true);
+    try {
+      const state = await request<State>('state');
+      if (!mounted.current || !baseRef.current || !draftRef.current) return;
+      // Read the current buffer after the request so typing during the request survives.
+      const result = mergeThreeWay<Portfolio>(baseRef.current, draftRef.current, state);
+      baseRef.current = state; setData(state); publishDraft(result.draft); publishConflicts(result.conflicts);
+      blocked.current = result.conflicts.length > 0;
+      setSaveError(result.conflicts.length ? 'Выберите версию каждого спорного поля. Остальные изменения уже объединены; до вашего выбора запись остановлена.' : '');
+      setNotice(result.conflicts.length ? '' : 'Изменения объединены. Автосохранение продолжено.');
+      if (!result.conflicts.length && isDirty()) scheduleSave();
+    } catch (caught) {
+      setSaveError(caught instanceof Error ? caught.message : 'Не удалось объединить изменения. Черновик сохранён.');
+    } finally {
+      synchronizing.current = false; setSyncing(false); setMerging(false);
+      if (catalogPending.current && mounted.current) { catalogPending.current = false; void syncCatalog(); }
+    }
+  }
+  function resolveConflict(conflict: MergeConflict, side: 'local' | 'server') {
+    const current = draftRef.current;
+    if (!current || inFlight.current || synchronizing.current || busyRef.current) return;
+    // The local button accepts what is in the editor now, including later typing.
+    if (side === 'server') {
+      if (conflict.reelId === null) publishDraft({ ...current, options: { ...current.options, [conflict.field]: conflict.server } } as Portfolio);
+      else publishDraft({ ...current, reels: current.reels.map(reel => reel.id === conflict.reelId ? { ...reel, [conflict.field]: conflict.server } : reel) } as Portfolio);
+    }
+    const remaining = conflictsRef.current.filter(item => item.reelId !== conflict.reelId || item.field !== conflict.field);
+    publishConflicts(remaining);
+    if (!remaining.length) {
+      blocked.current = false; setSaveError(''); setNotice('Спорные поля выбраны. Автосохранение продолжено.');
+      if (isDirty()) scheduleSave();
+    }
   }
   async function initialLoad() {
     operation('loading'); setError('');
     try {
       const state = await request<State>('state');
       if (!mounted.current) return;
-      let recovered: { draft: Portfolio; base: Portfolio } | null = null;
+      let recovered: { draft: Portfolio; base: Portfolio; conflicts?: MergeConflict[] } | null = null;
       try { recovered = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch { /* Storage is optional. */ }
-      if (recovered?.draft?.reels && recovered.base?.reels && portfolioSignature(recovered.draft) !== portfolioSignature(state)) {
+      if (recovered?.draft?.reels && recovered.base?.reels && (recovered.conflicts?.length || portfolioSignature(recovered.draft) !== portfolioSignature(state))) {
         baseRef.current = recovered.base; draftRef.current = recovered.draft;
+        if (recovered.conflicts?.length) {
+          publishConflicts(recovered.conflicts);
+          blocked.current = true;
+          setSaveError('Восстановлены нерешённые конфликты. Выберите версии спорных полей ниже.');
+        }
         applyServer(state);
         setNotice('Восстановлены изменения этой вкладки.');
       } else adopt(state);
@@ -412,13 +482,13 @@ function Admin() {
   useEffect(() => {
     if (!data || !draft) return;
     try {
-      if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, base: baseRef.current }));
+      if (dirty || mergeConflicts.length) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, base: baseRef.current, conflicts: mergeConflicts }));
       else sessionStorage.removeItem(DRAFT_KEY);
     } catch { /* The in-memory draft still works when storage is unavailable. */ }
-  }, [data, draft, dirty]);
+  }, [data, draft, dirty, mergeConflicts]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (!isDirty()) return;
+      if (!isDirty() && !conflictsRef.current.length) return;
       event.preventDefault(); event.returnValue = '';
     };
     window.addEventListener('beforeunload', warn);
@@ -506,7 +576,7 @@ function Admin() {
   const missingAuthors = draft.reels.filter(reel => !reel.author.trim()).length;
   const mediaById = new Map(data.media.map(media => [media.id, media]));
   const invalidTitles = draft.reels.some(reel => !reel.title.trim());
-  const saveState = saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : invalidTitles ? 'Укажите названия роликов' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
+  const saveState = mergeConflicts.length ? `Нужно выбрать версии: ${mergeConflicts.length}` : saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : invalidTitles ? 'Укажите названия роликов' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
 
   return <div className="admin">
     <header className="admin-header">
@@ -518,7 +588,30 @@ function Admin() {
     </header>
     <div className="messages" aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
-      {saveError && <div className="error save-error" role="alert"><span>{saveError}</span><button type="button" disabled={saving || Boolean(busy)} onClick={() => void retrySave()}>Повторить попытку</button><button type="button" className="quiet" disabled={saving || Boolean(busy)} onClick={() => void discardDraft()}>Загрузить сохранённое</button></div>}
+      {saveError && <div className="error save-error" role="alert">
+        <span>{saveError}</span>
+        <button type="button" disabled={saving || Boolean(busy) || merging || syncing || mergeConflicts.length > 0} onClick={() => void mergeChanges()}>{merging ? 'Объединяю…' : 'Объединить изменения'}</button>
+        <button type="button" disabled={saving || Boolean(busy) || merging || syncing || mergeConflicts.length > 0} onClick={() => void retrySave()}>Повторить попытку</button>
+        <button type="button" className="quiet" onClick={exportDraft}>Скачать черновик</button>
+        <button type="button" className="quiet" disabled={saving || Boolean(busy) || merging || syncing} onClick={() => void discardDraft()}>Загрузить сохранённое</button>
+      </div>}
+      {mergeConflicts.length > 0 && <section className="merge-panel" aria-label="Выбор версий спорных полей">
+        <h2>Спорные поля · {mergeConflicts.length}</h2>
+        <p className="muted">Правки разных полей уже объединены. Здесь выберите нужную версию; после последнего выбора изменения сохранятся автоматически.</p>
+        {mergeConflicts.map(conflict => {
+          const labels: Record<string, string> = { title: 'Название', author: 'Автор', categories: 'Типы', tags: 'Теги', difficulty: 'Сложность', descriptionMarkdown: 'Описание', authors: 'Авторы' };
+          const row = draft.reels.find(reel => reel.id === conflict.reelId);
+          const localValue = conflict.reelId === null ? draft.options[conflict.field as keyof Options] : row?.[conflict.field as keyof Reel];
+          const display = (value: unknown) => Array.isArray(value) ? value.join(', ') || 'Не задано' : value == null || value === '' ? 'Не задано' : String(value);
+          return <article className="merge-field" key={`${conflict.reelId ?? 'options'}:${conflict.field}`}>
+            <h3>{conflict.reelId === null ? 'Общий список' : row?.title || 'Работа'} · {labels[conflict.field] || conflict.field}</h3>
+            <div className="merge-versions">
+              <div><p>{display(localValue)}</p><button type="button" disabled={saving || Boolean(busy) || merging || syncing} onClick={() => resolveConflict(conflict, 'local')}>Моя версия</button></div>
+              <div><p>{display(conflict.server)}</p><button type="button" disabled={saving || Boolean(busy) || merging || syncing} onClick={() => resolveConflict(conflict, 'server')}>Сохранённая версия</button></div>
+            </div>
+          </article>;
+        })}
+      </section>}
       {notice && <p className="success" role="status">{notice}</p>}
     </div>
     <main className="content">

@@ -28,6 +28,8 @@
 
 | [Стабильная геометрия админки](admin-layout-stability.md) | 1 | implemented; user acceptance pending |
 
+| [Порядок основной ленты](reels-order.md) | 1 | implemented; user acceptance pending |
+
 ## Формат документа
 
 ```markdown

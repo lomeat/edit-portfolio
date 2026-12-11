@@ -26,6 +26,8 @@
 | [Заполненность карточек](admin-card-completeness.md) | 2 | approved |
 | [Удаление видео](admin-delete-video.md) | 1 | approved |
 
+| [Порядок основной ленты](reels-order.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

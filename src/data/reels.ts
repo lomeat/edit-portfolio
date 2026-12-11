@@ -1,10 +1,11 @@
 import portfolio from './portfolio.json';
 import manifest from '../../public/videos/web/manifest.json';
 import type { Reel } from '../types/reel';
+import { orderReels } from './reel-order.mjs';
 
 const prepared = new Set(manifest.videos.map(video => video.id));
 
-export const reels: readonly Reel[] = portfolio.reels
+const preparedReels: readonly Reel[] = portfolio.reels
   .filter(reel => prepared.has(reel.id))
   .map(reel => ({
     ...reel,
@@ -16,3 +17,6 @@ export const reels: readonly Reel[] = portfolio.reels
       .filter((category, index, categories) => categories.findIndex(value =>
         value.toLocaleLowerCase('ru') === category.toLocaleLowerCase('ru')) === index),
   }));
+
+// Resolve the order once per page load, keeping it stable throughout playback.
+export const reels: readonly Reel[] = orderReels(preparedReels);

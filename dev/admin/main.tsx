@@ -47,6 +47,11 @@ function sameLabel(a: string, b: string) {
   return a.toLocaleLowerCase('ru') === b.toLocaleLowerCase('ru');
 }
 
+function PillIcon({ kind }: { kind: 'plus' | 'close' | 'chevron' }) {
+  const path = kind === 'plus' ? 'M12 5v14M5 12h14' : kind === 'close' ? 'M6 6l12 12M18 6L6 18' : 'm6 9 6 6 6-6';
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path} /></svg>;
+}
+
 function AddChoice({ label, options, selected, onToggle, onCreate, disabled, trigger = '+', triggerClass = 'pill-add' }: {
   label: string; options: string[]; selected: string[]; onToggle: (value: string) => void;
   onCreate: (value: string) => void; disabled: boolean; trigger?: string; triggerClass?: string;
@@ -134,7 +139,7 @@ function AddChoice({ label, options, selected, onToggle, onCreate, disabled, tri
       event.preventDefault(); event.stopPropagation(); setOpen(false); triggerButton.current?.focus();
     }
   }}>
-    <button ref={triggerButton} className={triggerClass} type="button" disabled={disabled} aria-label={label} aria-expanded={open} aria-controls={open ? dropdownId : undefined} onClick={() => setOpen(previous => !previous)}>{trigger}</button>
+    <button ref={triggerButton} className={triggerClass} type="button" disabled={disabled} aria-label={label} aria-expanded={open} aria-controls={open ? dropdownId : undefined} onClick={() => setOpen(previous => !previous)}>{trigger === '+' ? <PillIcon kind="plus" /> : trigger}</button>
     {open && <div ref={popup} id={dropdownId} className="choice-popover" role="group" aria-label={label} style={{ top: popupLayout.top, maxHeight: popupLayout.maxHeight, visibility: popupLayout.ready ? undefined : 'hidden' }}>
       <p className="choice-title">{label}</p>
       <div className="choice-create">
@@ -187,7 +192,7 @@ function VocabularyPanel({ kind, values, disabled, onCreate, onRename, onRemove 
       </span>
       : <span className="pill" key={value}>
         <button type="button" className="pill-value" disabled={disabled} aria-label={`Переименовать ${singular} «${value}»`} title="Переименовать" onClick={() => { setEditing(value); setEdited(value); }}>{value}<span className="vocabulary-edit-icon" aria-hidden="true">✎</span></button>
-        <button type="button" className="pill-remove" disabled={disabled} aria-label={`Удалить ${singular} «${value}» из всех работ`} onClick={() => onRemove(value)}>×</button>
+        <button type="button" className="pill-remove" disabled={disabled} aria-label={`Удалить ${singular} «${value}» из всех работ`} onClick={() => onRemove(value)}><PillIcon kind="close" /></button>
       </span>)}</div>
     <div className="new-option"><input aria-label={`Новый ${singular} в общем списке`} value={newValue} disabled={disabled} placeholder={`Добавить ${singular}`} onChange={event => setNewValue(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); create(); } }} /><button type="button" disabled={disabled || !newValue.trim()} onClick={create}>Добавить</button></div>
   </details>;
@@ -232,13 +237,17 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
         <div className="card-field-label">Типы · автор первым</div>
         <div className="pills pills--categories">
           <AddChoice label="Выбрать автора" options={options.authors} selected={reel.author ? [reel.author] : []} onToggle={value => update({ author: sameLabel(value, reel.author) ? '' : value })} onCreate={value => addOption('authors', value)} disabled={disabled} trigger={reel.author || '+ Автор'} triggerClass={reel.author ? 'pill author-trigger' : 'pill author-trigger missing-author'} />
-          {reel.categories.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тип ${value}`} onClick={() => update({ categories: reel.categories.filter(item => item !== value) })}>×</button></span>)}
+          {reel.categories.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тип ${value}`} onClick={() => update({ categories: reel.categories.filter(item => item !== value) })}><PillIcon kind="close" /></button></span>)}
           <AddChoice label="Типы ролика" options={categoryOptions} selected={reel.categories} onToggle={value => update({ categories: reel.categories.some(item => sameLabel(item, value)) ? reel.categories.filter(item => !sameLabel(item, value)) : [...reel.categories, value] })} onCreate={value => addOption('categories', value)} disabled={disabled} />
         </div>
         <div className="card-field-label">Выполненные работы</div>
         <div className="pills pills--tags">
-          <select className="difficulty-pill" data-difficulty={reel.difficulty || ''} aria-label={`Сложность ролика «${reel.title}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
-          {reel.tags.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тег ${value}`} onClick={() => update({ tags: reel.tags.filter(item => item !== value) })}>×</button></span>)}
+          <span className="difficulty-control" data-difficulty={reel.difficulty || ''}>
+            <span className="difficulty-size" aria-hidden="true">{reel.difficulty || '+ сложность'}</span>
+            <select className="difficulty-pill" aria-label={`Сложность ролика «${reel.title}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
+            <span className="difficulty-arrow" aria-hidden="true"><PillIcon kind="chevron" /></span>
+          </span>
+          {reel.tags.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тег ${value}`} onClick={() => update({ tags: reel.tags.filter(item => item !== value) })}><PillIcon kind="close" /></button></span>)}
           <AddChoice label="Теги выполненных работ" options={options.tags} selected={reel.tags} onToggle={value => update({ tags: reel.tags.some(item => sameLabel(item, value)) ? reel.tags.filter(item => !sameLabel(item, value)) : [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
         </div>
       </fieldset>
@@ -529,7 +538,7 @@ function Admin() {
       <details className="authors-panel">
         <summary>Авторы · {draft.options.authors.length}</summary>
         <p className="muted">Удаление действует на все работы. Если осталось одно похожее имя, оно подставится автоматически; иначе автор будет снят, а карточки выделены.</p>
-        <div className="pills author-library">{draft.options.authors.map(author => <span className="pill" key={author}><span>{author}</span><button className="pill-remove" type="button" disabled={locked} aria-label={`Удалить автора ${author} из всех работ и списка`} onClick={() => deleteAuthor(author)}>×</button></span>)}</div>
+        <div className="pills author-library">{draft.options.authors.map(author => <span className="pill" key={author}><span>{author}</span><button className="pill-remove" type="button" disabled={locked} aria-label={`Удалить автора ${author} из всех работ и списка`} onClick={() => deleteAuthor(author)}><PillIcon kind="close" /></button></span>)}</div>
         <div className="new-option"><input aria-label="Новый автор в общем списке" value={newAuthor} disabled={locked} placeholder="Добавить автора" onChange={event => setNewAuthor(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && newAuthor.trim()) { event.preventDefault(); addOption('authors', newAuthor); setNewAuthor(''); } }} /><button type="button" disabled={locked || !newAuthor.trim()} onClick={() => { addOption('authors', newAuthor); setNewAuthor(''); }}>Добавить</button></div>
       </details>
       {(['categories', 'tags'] as const).map(kind => <VocabularyPanel key={kind} kind={kind} values={draft.options[kind]} disabled={locked} onCreate={value => addOption(kind, value)} onRename={(from, to) => editSharedVocabulary(kind, from, to)} onRemove={value => editSharedVocabulary(kind, value)} />)}

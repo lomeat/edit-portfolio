@@ -167,6 +167,8 @@ button.author-trigger.missing-author { border-color: #a75060; background: #32242
 .merge-versions button { width: 100%; }
 @media (max-width: 600px) { .merge-versions { grid-template-columns: minmax(0, 1fr); } }
 
-.card-actions { margin-top: 12px; }
-button.delete-video { min-height: 34px; padding: 6px 10px; border-color: #70404b; background: transparent; color: #e6a2af; font-size: 12px; }
-button.delete-video:hover:not(:disabled) { border-color: #bf6475; background: #48252d; color: #ffd1d9; }
+button.delete-video { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 0; border: 1px solid rgb(255 255 255 / 18%); border-radius: 50%; background: rgb(16 17 20 / 78%); color: #f0d7dc; opacity: 0; pointer-events: none; transition: opacity 120ms ease, background 120ms ease, border-color 120ms ease; }
+button.delete-video svg { display: block; width: 16px; height: 16px; }
+.reel-card:hover > .delete-video, button.delete-video:focus-visible, button.delete-video[data-deleting='true'] { opacity: 1; pointer-events: auto; }
+button.delete-video:hover:not(:disabled) { border-color: #bf6475; background: #69313d; color: #ffe3e9; }
+@media (hover: none), (pointer: coarse) { button.delete-video { opacity: 1; pointer-events: auto; } }

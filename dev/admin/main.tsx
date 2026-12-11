@@ -237,6 +237,7 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
   const complete = missingFields.length === 0;
   const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author));
   return <article className={`reel-card ${complete ? 'reel-card--complete' : 'reel-card--error'}`} aria-label={reel.title || 'Работа без названия'}>
+    <button type="button" className="delete-video" disabled={Boolean(deleteDisabledReason)} aria-label={`Удалить видео «${reel.title || 'Без названия'}»`} aria-busy={deleting} data-deleting={deleting} title={deleteDisabledReason || `Удалить «${reel.title}» и его файлы`} onClick={onDelete}><PillIcon kind="close" /></button>
     <Preview src={previewSrc} title={reel.title} />
     <div className="card-body">
       <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span><strong className={complete ? 'card-status--complete' : 'card-status--incomplete'}>{complete ? 'Всё заполнено' : `Заполните: ${missingFields.join(', ')}`}</strong></div>
@@ -261,9 +262,6 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
         </div>
       </fieldset>
       <p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p>
-      <div className="card-actions">
-        <button type="button" className="delete-video" disabled={Boolean(deleteDisabledReason)} title={deleteDisabledReason || `Удалить «${reel.title}» и его файлы`} onClick={onDelete}>{deleting ? 'Удаляю…' : 'Удалить видео'}</button>
-      </div>
     </div>
   </article>;
 }

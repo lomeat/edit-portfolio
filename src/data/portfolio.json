@@ -1,44 +1,37 @@
 {
-  "revision": 13,
+  "revision": 199,
   "options": {
     "authors": [
       "Оскар",
       "Вероника",
       "поюров",
-      "роберт"
+      "роберт",
+      "Анна",
+      "Разное",
+      "Роки"
     ],
     "categories": [
       "ремонт",
       "стройка",
       "эксперт",
-      "сторителлинг",
+      "влог",
       "бизнес",
-      "город",
       "путешествия",
-      "рилс",
-      "интервью",
       "реклама",
-      "обзор",
       "подкаст",
       "танцы",
-      "фитнес",
-      "рассказ"
+      "балет"
     ],
     "tags": [
-      "монтаж",
       "нарезка",
       "моушн",
       "графика",
       "звук",
       "субтитры",
-      "цвет",
+      "цветокор",
       "сценарий",
-      "ретушь",
-      "стабилизация",
-      "трекинг",
-      "маски",
-      "переходы",
-      "озвучка"
+      "озвучка",
+      "ии автор"
     ]
   },
   "reels": [
@@ -46,7 +39,8 @@
       "id": "design-move",
       "title": "Дизайн-ход Hide & Color",
       "categories": [
-        "ремонт"
+        "ремонт",
+        "эксперт"
       ],
       "difficulty": "сложный",
       "tags": [
@@ -54,7 +48,7 @@
         "графика",
         "звук",
         "субтитры",
-        "цвет"
+        "цветокор"
       ],
       "descriptionMarkdown": "Ролик о том, как детали отделки меняют ощущение от комнаты. Монтаж ведёт от общего вида к конкретным решениям, чтобы зритель успевал рассмотреть каждое из них.\n\n- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.\n- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.\n- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.\n- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.\n- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.\n- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.\n- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.\n- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.\n- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.",
       "src": "/videos/web/design-move.mp4",
@@ -65,12 +59,14 @@
       "difficulty": "простой",
       "title": "Монорельс",
       "categories": [
-        "сторителлинг"
+        "влог",
+        "путешествия"
       ],
       "tags": [
-        "цвет",
+        "цветокор",
         "субтитры",
-        "нарезка"
+        "нарезка",
+        "озвучка"
       ],
       "descriptionMarkdown": "Городская зарисовка о поездке на монорельсе. Станция, поезд и улицы за окном складываются в короткий маршрут, а крупные планы дают время рассмотреть детали.\n\n- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.\n- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.\n- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.\n- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.\n- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.\n- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.\n- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.\n- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.\n- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.",
       "src": "/videos/web/monorail.mp4",
@@ -78,24 +74,24 @@
     },
     {
       "id": "points-10",
-      "title": "Рилс 10",
+      "title": "Точки 10",
       "descriptionMarkdown": "Монтаж под ритм музыки.",
-      "difficulty": "сложный",
+      "difficulty": "простой",
       "categories": [
         "бизнес",
-        "рилс"
+        "подкаст"
       ],
       "tags": [
-        "монтаж",
-        "моушн",
-        "звук"
+        "нарезка",
+        "субтитры",
+        "цветокор"
       ],
       "src": "/videos/web/points-10.mp4",
       "author": "роберт"
     },
     {
       "id": "points-7",
-      "title": "Рилс 7",
+      "title": "Точки 7",
       "descriptionMarkdown": "",
       "difficulty": "средний",
       "categories": [
@@ -103,200 +99,385 @@
         "эксперт"
       ],
       "tags": [
-        "монтаж",
         "графика",
         "субтитры"
       ],
       "src": "/videos/web/points-7.mp4",
-      "author": ""
+      "author": "роберт"
     },
     {
-      "title": "Балет",
-      "author": "",
-      "categories": [
-        "танцы"
-      ],
+      "title": "Почему ребенок падает в fouette?",
+      "author": "Анна",
+      "categories": [],
       "tags": [],
       "id": "video-278c68ae0550",
       "src": "/videos/web/video-278c68ae0550.mp4",
       "descriptionMarkdown": ""
     },
     {
-      "title": "Самолеты SFX",
-      "author": "",
-      "categories": [],
+      "title": "Типы турбулентности",
+      "author": "Разное",
+      "categories": [
+        "эксперт"
+      ],
       "tags": [
-        "звук"
+        "моушн",
+        "звук",
+        "субтитры",
+        "ии автор",
+        "озвучка"
       ],
       "id": "video-620c6b5b4a1a",
       "src": "/videos/web/video-620c6b5b4a1a.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Стова в завале без иконки",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "Стопа в завале",
+      "author": "Анна",
+      "categories": [
+        "балет",
+        "танцы"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-fcaf0d8aecd0",
       "src": "/videos/web/video-fcaf0d8aecd0.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Рилс чистящие средства(2)",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "Чистящие средства",
+      "author": "Разное",
+      "categories": [
+        "реклама"
+      ],
+      "tags": [
+        "субтитры",
+        "цветокор",
+        "звук"
+      ],
       "id": "video-fcf0afb3cdd9",
       "src": "/videos/web/video-fcf0afb3cdd9.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
-      "title": "Рилс neuro vs real 3d",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "ИИ против реального 3D",
+      "author": "Разное",
+      "categories": [
+        "реклама"
+      ],
+      "tags": [
+        "моушн",
+        "графика",
+        "звук",
+        "сценарий"
+      ],
       "id": "video-e12591058861",
       "src": "/videos/web/video-e12591058861.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
-      "title": "ПОРТ беременность",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "Пилатес для беременных",
+      "author": "Разное",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "субтитры",
+        "цветокор"
+      ],
       "id": "video-87146d2e0f0b",
       "src": "/videos/web/video-87146d2e0f0b.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
-      "title": "Roky vlad ai 1",
-      "author": "",
+      "title": "Какая ИИ лучше?",
+      "author": "Роки",
       "categories": [],
-      "tags": [],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "моушн"
+      ],
       "id": "video-c579ecb190d8",
       "src": "/videos/web/video-c579ecb190d8.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "средний"
     },
     {
-      "title": "Roky vlad ai 10 glow+5",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "Google Disco",
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор",
+        "сценарий",
+        "озвучка",
+        "ии автор"
+      ],
       "id": "video-1ed96c090c14",
       "src": "/videos/web/video-1ed96c090c14.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 13",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "Google Stitch",
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-0c98c4d7e578",
       "src": "/videos/web/video-0c98c4d7e578.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
-      "title": "Roky vlad ai 14",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "title": "ReplIt",
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-7da9326cc938",
       "src": "/videos/web/video-7da9326cc938.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 15",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-a4c3aff3ebd4",
       "src": "/videos/web/video-a4c3aff3ebd4.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 16",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-71275a027e7f",
       "src": "/videos/web/video-71275a027e7f.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 17 music+5",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-40d0168bb94c",
       "src": "/videos/web/video-40d0168bb94c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 18",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-28abf1856389",
       "src": "/videos/web/video-28abf1856389.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 3 with names",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-ff81e41e0f9a",
       "src": "/videos/web/video-ff81e41e0f9a.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 5",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-d749535e69fe",
       "src": "/videos/web/video-d749535e69fe.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 6 1X music-10",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-76bb75cf133c",
       "src": "/videos/web/video-76bb75cf133c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 7",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-371d530a0a92",
       "src": "/videos/web/video-371d530a0a92.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 8 hiphop",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-9a0e129dd02c",
       "src": "/videos/web/video-9a0e129dd02c.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Roky vlad ai 9 tribe",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Роки",
+      "categories": [
+        "эксперт"
+      ],
+      "tags": [
+        "ии автор",
+        "озвучка",
+        "сценарий",
+        "цветокор",
+        "субтитры",
+        "звук",
+        "моушн"
+      ],
       "id": "video-5e81411bf470",
       "src": "/videos/web/video-5e81411bf470.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "сложный"
     },
     {
       "title": "Армянка",
-      "author": "",
+      "author": "роберт",
       "categories": [],
       "tags": [],
       "id": "video-bf47e895af21",
@@ -305,12 +486,18 @@
     },
     {
       "title": "Бизнес под ключ",
-      "author": "",
-      "categories": [],
-      "tags": [],
+      "author": "Разное",
+      "categories": [
+        "реклама"
+      ],
+      "tags": [
+        "субтитры",
+        "звук"
+      ],
       "id": "video-130dc8783924",
       "src": "/videos/web/video-130dc8783924.mp4",
-      "descriptionMarkdown": ""
+      "descriptionMarkdown": "",
+      "difficulty": "простой"
     },
     {
       "title": "Ине 2",

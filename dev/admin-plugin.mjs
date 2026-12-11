@@ -1,0 +1,160 @@
+import { readFile, mkdir, link, rm } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createPortfolioStore, AdminError } from '../scripts/portfolio-store.mjs';
+import { discoverVideoSources } from '../scripts/discover-videos.mjs';
+
+const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
+
+function json(response, status, value) {
+  response.statusCode = status;
+  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+  response.setHeader('Cache-Control', 'no-store');
+  response.end(JSON.stringify(value));
+}
+
+function checkOrigin(request) {
+  const origin = request.headers.origin;
+  if (request.headers['sec-fetch-site'] === 'cross-site') throw new AdminError(403, 'Запрос должен исходить из панели');
+  if (origin) {
+    let host;
+    try { host = new URL(origin).host; }
+    catch { throw new AdminError(403, 'Запрос должен исходить из панели'); }
+    if (host !== request.headers.host) throw new AdminError(403, 'Запрос должен исходить из панели');
+  }
+}
+
+async function readJson(request) {
+  if (!request.headers['content-type']?.startsWith('application/json')) throw new AdminError(415, 'Ожидается JSON');
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 8 * 1024 * 1024) throw new AdminError(413, 'Слишком большой запрос');
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  catch { throw new AdminError(400, 'Не удалось прочитать JSON'); }
+}
+
+export function localAdminPlugin(root = defaultRoot) {
+  let child;
+  let discovering = Promise.resolve([]);
+  const store = createPortfolioStore(root);
+  const job = { running: false, logs: [], error: null };
+
+  function discover() {
+    const current = discovering.catch(() => []).then(() => discoverVideoSources(root));
+    discovering = current;
+    return current;
+  }
+
+  async function state(sources) {
+    sources ??= await discover();
+    const portfolio = await store.read(sources);
+    let manifest;
+    try { manifest = JSON.parse(await readFile(path.join(root, 'public/videos/web/manifest.json'), 'utf8')); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      manifest = { videos: [] };
+    }
+    const prepared = new Set(manifest.videos.map(video => video.id));
+    return {
+      ...portfolio,
+      media: sources.map(source => ({ id: source.id, src: `/videos/web/${source.output}`, source: source.source, prepared: prepared.has(source.id) })),
+      job: { ...job, logs: [...job.logs] },
+    };
+  }
+
+  function log(chunk) {
+    job.logs.push(...chunk.toString().split(/\r?\n/).filter(Boolean));
+    job.logs = job.logs.slice(-30);
+  }
+
+  function prepare() {
+    if (job.running) return;
+    job.running = true;
+    job.logs = [];
+    job.error = null;
+    child = spawn(process.execPath, [path.join(root, 'scripts/prepare-videos.mjs')], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout.on('data', log);
+    child.stderr.on('data', log);
+    child.on('error', error => { job.error = error.message; log(error.message); });
+    child.on('close', async code => {
+      if (code !== 0 && !job.error) job.error = `Подготовка завершилась с ошибкой (${code}). Проверьте журнал.`;
+      try { await state(); }
+      catch (error) { job.error = error.message; }
+      job.running = false;
+      child = undefined;
+    });
+  }
+
+  async function upload(request, url) {
+    if (job.running) throw new AdminError(409, 'Дождитесь завершения подготовки перед загрузкой');
+    const filename = url.searchParams.get('filename');
+    if (!filename || filename !== path.basename(filename) || /[\\\0]/.test(filename) || !/\.(mp4|mov|m4v|webm)$/i.test(filename) || filename.startsWith('.')) {
+      throw new AdminError(400, 'Выберите MP4, MOV, M4V или WebM с обычным именем файла');
+    }
+    const directory = path.join(root, 'public/videos');
+    await mkdir(directory, { recursive: true });
+    const temporary = path.join(directory, `.upload-${randomUUID()}`);
+    try {
+      await pipeline(request, createWriteStream(temporary, { flags: 'wx' }));
+      try { await link(temporary, path.join(directory, filename)); }
+      catch (error) {
+        if (error.code === 'EEXIST') throw new AdminError(409, `Файл «${filename}» уже существует`);
+        throw error;
+      }
+      return { filename };
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  }
+
+  return {
+    name: 'local-portfolio-admin',
+    apply: 'serve',
+    configureServer(server) {
+      server.httpServer?.once('close', () => child?.kill());
+      server.middlewares.use((request, response, next) => {
+        const url = new URL(request.url || '/', 'http://localhost');
+        const adminPage = url.pathname === '/admin' || url.pathname === '/admin/';
+        if (!adminPage && !url.pathname.startsWith('/__admin/api/')) return next();
+        void (async () => {
+          if (adminPage) {
+            if (request.method !== 'GET' && request.method !== 'HEAD') throw new AdminError(405, 'Метод не поддерживается');
+            const html = await server.transformIndexHtml('/admin', await readFile(path.join(root, 'dev/admin/index.html'), 'utf8'));
+            response.setHeader('Content-Type', 'text/html; charset=utf-8');
+            response.setHeader('Cache-Control', 'no-store');
+            response.end(request.method === 'HEAD' ? undefined : html);
+            return;
+          }
+          if (request.method !== 'GET') checkOrigin(request);
+          if (url.pathname === '/__admin/api/state') {
+            if (request.method === 'GET') return json(response, 200, await state());
+            if (request.method === 'PUT') {
+              const input = await readJson(request);
+              const sources = await discover();
+              await store.save(input, sources);
+              return json(response, 200, await state(sources));
+            }
+            throw new AdminError(405, 'Метод не поддерживается');
+          }
+          if (url.pathname === '/__admin/api/upload' && request.method === 'POST') return json(response, 201, await upload(request, url));
+          if (url.pathname === '/__admin/api/prepare' && request.method === 'POST') {
+            prepare();
+            return json(response, 202, await state());
+          }
+          throw new AdminError(404, 'Запрос не найден');
+        })().catch(error => {
+          if (response.writableEnded || response.destroyed) return;
+          json(response, error instanceof AdminError ? error.status : 500, { error: error.message || 'Ошибка панели' });
+        });
+      });
+    },
+  };
+}

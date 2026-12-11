@@ -1,4 +1,8 @@
-declare const __REEL_VERSIONS__: Record<string, string | undefined>;
+import manifest from '../../../public/videos/web/manifest.json';
+
+const videoVersions: Record<string, string | undefined> = Object.fromEntries(
+  manifest.videos.map(video => [video.src, video.outputSha256]),
+);
 
 const STORE = 'videos';
 type Entry = { source: string; version: string; blob: Blob };
@@ -26,8 +30,8 @@ export async function restoreVideoCache() {
       request.onerror = () => reject(request.error);
     });
     for (const { source, version, blob } of entries) {
-      const current = version === __REEL_VERSIONS__[source] ||
-        (version === source && Object.keys(__REEL_VERSIONS__).some(video => audioPath(video) === source));
+      const current = version === videoVersions[source] ||
+        (version === source && Object.keys(videoVersions).some(video => audioPath(video) === source));
       if (current && blob.size) blobs.set(source, blob);
     }
   } catch {
@@ -36,12 +40,12 @@ export async function restoreVideoCache() {
 }
 
 function networkUrl(source: string) {
-  const version = __REEL_VERSIONS__[source];
+  const version = videoVersions[source];
   return version ? `${source}?v=${version}` : source;
 }
 
 function audioPath(source: string) {
-  const hash = __REEL_VERSIONS__[source];
+  const hash = videoVersions[source];
   return hash ? source.replace(/\.mp4$/i, `.${hash.slice(0, 12)}.m4a`) : undefined;
 }
 
@@ -100,7 +104,7 @@ async function download(source: string, version: string) {
 
 function fillQueue() {
   for (const [index, source] of queue.entries()) {
-    const version = __REEL_VERSIONS__[source];
+    const version = videoVersions[source];
     if (!version || blobs.has(source) || downloading.has(source) || failed.has(source)) continue;
     if (downloading.size >= (index < 2 ? 3 : 2)) break;
     void download(source, version);

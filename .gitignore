@@ -5,4 +5,5 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 /.vercel/
-/public/videos/*.mp4
+/public/videos/*
+!/public/videos/web/

@@ -1,54 +1,18 @@
+import portfolio from './portfolio.json';
+import manifest from '../../public/videos/web/manifest.json';
 import type { Reel } from '../types/reel';
 
-const draftSteps = `- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.
-- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.
-- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.
-- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.
-- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.
-- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.
-- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.
-- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.
-- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.`;
+const prepared = new Set(manifest.videos.map(video => video.id));
 
-export const reels: readonly Reel[] = [
-  {
-    id: 'design-move',
-    title: 'Дизайн-ход Hide & Color',
-    categories: ['оскар', 'ремонт'],
-    difficulty: 'сложный' as const,
-    tags: ['моушн', 'графика', 'звук', 'субтитры', 'цвет'],
-    descriptionMarkdown: `Ролик о том, как детали отделки меняют ощущение от комнаты. Монтаж ведёт от общего вида к конкретным решениям, чтобы зритель успевал рассмотреть каждое из них.
-
-${draftSteps}`,
-  },
-  {
-    id: 'developer-scam',
-    difficulty: 'средний' as const,
-    title: 'Оскар — Застройщик-кидала',
-    categories: ['стройка', 'эксперт'],
-    tags: ['Монтаж', 'Звук', 'Субтитры'],
-    descriptionMarkdown: `Короткая история о спорных обещаниях застройщика. В центре ролика — речь героя. Перебивки и графика разбивают её на эпизоды, чтобы зрителю было проще следить за рассказом.
-
-${draftSteps}`,
-  },
-  {
-    id: 'monorail',
-    difficulty: 'простой' as const,
-    title: 'Вероника — Монорельс',
-    categories: ['город', 'путешествия'],
-    tags: ['Монтаж', 'Цвет', 'Звук'],
-    descriptionMarkdown: `Городская зарисовка о поездке на монорельсе. Станция, поезд и улицы за окном складываются в короткий маршрут, а крупные планы дают время рассмотреть детали.
-
-${draftSteps}`,
-  },
-  {
-    id: 'points-10', title: 'Точки — Рилс 10', descriptionMarkdown: 'Монтаж под ритм музыки.',
-    difficulty: 'сложный' as const,
-    categories: ['бизнес', 'рилс'], tags: ['Монтаж', 'Моушн', 'Звук'],
-  },
-  {
-    id: 'points-7', title: 'Точки — Рилс 7', descriptionMarkdown: '',
-    difficulty: 'средний' as const,
-    categories: ['бизнес', 'эксперт'], tags: ['Монтаж', 'Графика', 'Субтитры'],
-  },
-].map(reel => ({ ...reel, src: `/videos/web/${reel.id}.mp4` }));
+export const reels: readonly Reel[] = portfolio.reels
+  .filter(reel => prepared.has(reel.id))
+  .map(reel => ({
+    ...reel,
+    difficulty: ['простой', 'средний', 'сложный'].includes(reel.difficulty ?? '')
+      ? reel.difficulty as Reel['difficulty']
+      : undefined,
+    categories: [reel.author, ...reel.categories]
+      .filter(Boolean)
+      .filter((category, index, categories) => categories.findIndex(value =>
+        value.toLocaleLowerCase('ru') === category.toLocaleLowerCase('ru')) === index),
+  }));

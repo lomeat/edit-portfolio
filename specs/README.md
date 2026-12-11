@@ -17,6 +17,7 @@
 | [Заголовок портфолио](portfolio-header.md) | 1 | approved |
 | [Подсказка и индикатор звука](reels-sound-controls.md) | 1 | approved |
 | [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | approved |
+| [Локальная панель работ](local-admin.md) | 1 | approved |
 
 ## Формат документа
 

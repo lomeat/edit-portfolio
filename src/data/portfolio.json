@@ -1,10 +1,11 @@
 {
-  "revision": 3,
+  "revision": 13,
   "options": {
     "authors": [
       "Оскар",
       "Вероника",
-      "Точки"
+      "поюров",
+      "роберт"
     ],
     "categories": [
       "ремонт",
@@ -20,7 +21,8 @@
       "обзор",
       "подкаст",
       "танцы",
-      "фитнес"
+      "фитнес",
+      "рассказ"
     ],
     "tags": [
       "монтаж",
@@ -59,23 +61,6 @@
       "author": "Оскар"
     },
     {
-      "id": "developer-scam",
-      "difficulty": "средний",
-      "title": "Застройщик-кидала",
-      "categories": [
-        "стройка",
-        "эксперт"
-      ],
-      "tags": [
-        "монтаж",
-        "звук",
-        "субтитры"
-      ],
-      "descriptionMarkdown": "Короткая история о спорных обещаниях застройщика. В центре ролика — речь героя. Перебивки и графика разбивают её на эпизоды, чтобы зрителю было проще следить за рассказом.\n\n- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.\n- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.\n- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.\n- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.\n- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.\n- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.\n- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.\n- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.\n- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.",
-      "src": "/videos/web/developer-scam.mp4",
-      "author": "Оскар"
-    },
-    {
       "id": "monorail",
       "difficulty": "простой",
       "title": "Монорельс",
@@ -106,7 +91,7 @@
         "звук"
       ],
       "src": "/videos/web/points-10.mp4",
-      "author": "Точки"
+      "author": "роберт"
     },
     {
       "id": "points-7",
@@ -123,7 +108,7 @@
         "субтитры"
       ],
       "src": "/videos/web/points-7.mp4",
-      "author": "Точки"
+      "author": ""
     },
     {
       "title": "Балет",
@@ -134,17 +119,6 @@
       "tags": [],
       "id": "video-278c68ae0550",
       "src": "/videos/web/video-278c68ae0550.mp4",
-      "descriptionMarkdown": ""
-    },
-    {
-      "title": "Рилс о пилатесе и беременности(1)",
-      "author": "",
-      "categories": [
-        "фитнес"
-      ],
-      "tags": [],
-      "id": "video-704912f0d694",
-      "src": "/videos/web/video-704912f0d694.mp4",
       "descriptionMarkdown": ""
     },
     {
@@ -276,15 +250,6 @@
       "descriptionMarkdown": ""
     },
     {
-      "title": "Roky vlad ai 4 stive",
-      "author": "",
-      "categories": [],
-      "tags": [],
-      "id": "video-c67363e38757",
-      "src": "/videos/web/video-c67363e38757.mp4",
-      "descriptionMarkdown": ""
-    },
-    {
       "title": "Roky vlad ai 5",
       "author": "",
       "categories": [],
@@ -300,24 +265,6 @@
       "tags": [],
       "id": "video-76bb75cf133c",
       "src": "/videos/web/video-76bb75cf133c.mp4",
-      "descriptionMarkdown": ""
-    },
-    {
-      "title": "Roky vlad ai 6 music-20",
-      "author": "",
-      "categories": [],
-      "tags": [],
-      "id": "video-70ec721a0767",
-      "src": "/videos/web/video-70ec721a0767.mp4",
-      "descriptionMarkdown": ""
-    },
-    {
-      "title": "Roky vlad ai 6",
-      "author": "",
-      "categories": [],
-      "tags": [],
-      "id": "video-6bda65d1b521",
-      "src": "/videos/web/video-6bda65d1b521.mp4",
       "descriptionMarkdown": ""
     },
     {
@@ -345,6 +292,595 @@
       "tags": [],
       "id": "video-5e81411bf470",
       "src": "/videos/web/video-5e81411bf470.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Армянка",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-bf47e895af21",
+      "src": "/videos/web/video-bf47e895af21.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Бизнес под ключ",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-130dc8783924",
+      "src": "/videos/web/video-130dc8783924.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Ине 2",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-83cb1a65d82e",
+      "src": "/videos/web/video-83cb1a65d82e.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рафт",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-41e69980e52f",
+      "src": "/videos/web/video-41e69980e52f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Суйка 1.7 первый кадр и телефон",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-b83784af870c",
+      "src": "/videos/web/video-b83784af870c.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Япония меньше сабы",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-9c0d086a3223",
+      "src": "/videos/web/video-9c0d086a3223.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Вопрос-ответ - динамика",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-af4f163feebf",
+      "src": "/videos/web/video-af4f163feebf.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Выбор цвета",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-b8d99445c7a5",
+      "src": "/videos/web/video-b8d99445c7a5.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Законы ремонта (6 часов)",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-4c3bb8e6db1c",
+      "src": "/videos/web/video-4c3bb8e6db1c.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Застрощик кидала - 1.05",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-726dc825f8b8",
+      "src": "/videos/web/video-726dc825f8b8.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Плинтус",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-5505be4ed721",
+      "src": "/videos/web/video-5505be4ed721.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Сифон - музыка тише",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-a3b266b0a338",
+      "src": "/videos/web/video-a3b266b0a338.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Типы домов",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-fc47a12329c7",
+      "src": "/videos/web/video-fc47a12329c7.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Шкаф-купе",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-6622da68cb84",
+      "src": "/videos/web/video-6622da68cb84.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Мичур (с ускорением)",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-aa3255871c7d",
+      "src": "/videos/web/video-aa3255871c7d.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "1 или 2 этажа (музыка-20)",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-a713472f8627",
+      "src": "/videos/web/video-a713472f8627.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Говно",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-f87d3eea7dec",
+      "src": "/videos/web/video-f87d3eea7dec.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Ненужные вещи",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-1a0377bbea46",
+      "src": "/videos/web/video-1a0377bbea46.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Опасный материал",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-c36bc2cd2f9c",
+      "src": "/videos/web/video-c36bc2cd2f9c.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Продать квартиру",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-57690a3dcc7c",
+      "src": "/videos/web/video-57690a3dcc7c.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Минимализм",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-7fbfd51e536a",
+      "src": "/videos/web/video-7fbfd51e536a.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Плохо-хорошо 1 4",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-89a0b9649f2e",
+      "src": "/videos/web/video-89a0b9649f2e.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Плохо-хорошо 2 4",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-a63e0cfda720",
+      "src": "/videos/web/video-a63e0cfda720.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Покупка дома",
+      "author": "Оскар",
+      "categories": [],
+      "tags": [],
+      "id": "video-7ab72040513d",
+      "src": "/videos/web/video-7ab72040513d.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Ремонт мужчин (чикен)",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-695688344499",
+      "src": "/videos/web/video-695688344499.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "ПОРТ балет 4",
+      "author": "",
+      "categories": [
+        "танцы"
+      ],
+      "tags": [],
+      "id": "video-f5f9e06c4169",
+      "src": "/videos/web/video-f5f9e06c4169.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "ПОРТ ремонт",
+      "author": "",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-36e24124b62e",
+      "src": "/videos/web/video-36e24124b62e.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "ПОРТ фуэте",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-41d2f538e9b7",
+      "src": "/videos/web/video-41d2f538e9b7.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Страх - 5 - длинный пока, фикс",
+      "author": "поюров",
+      "categories": [],
+      "tags": [],
+      "id": "video-0bdeea407dae",
+      "src": "/videos/web/video-0bdeea407dae.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "85 лет арбузы - фикс подложки",
+      "author": "роберт",
+      "categories": [],
+      "tags": [],
+      "id": "video-a599a72515b6",
+      "src": "/videos/web/video-a599a72515b6.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Тико фикс сабов",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-838d60f8bbcf",
+      "src": "/videos/web/video-838d60f8bbcf.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рилс 11",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-7d3074924209",
+      "src": "/videos/web/video-7d3074924209.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рилс 3",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-2472739e516b",
+      "src": "/videos/web/video-2472739e516b.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рилс 5",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-1949e857af6f",
+      "src": "/videos/web/video-1949e857af6f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рилс 8",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-888c1da890f9",
+      "src": "/videos/web/video-888c1da890f9.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Рилс 9",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-e182c6a4694b",
+      "src": "/videos/web/video-e182c6a4694b.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT pourov 3",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-36f3b5ddc6eb",
+      "src": "/videos/web/video-36f3b5ddc6eb.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT pourov 5 fear",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-035ea8cc4841",
+      "src": "/videos/web/video-035ea8cc4841.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT pourov 6",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-e3a7f2d69c4e",
+      "src": "/videos/web/video-e3a7f2d69c4e.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT pourov 7",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-744b30c5ac3f",
+      "src": "/videos/web/video-744b30c5ac3f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT pourov 8",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-49048e312975",
+      "src": "/videos/web/video-49048e312975.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT vlad 4 images",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-0ad7e9be195f",
+      "src": "/videos/web/video-0ad7e9be195f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "PORT vlad 5 pomelli",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-c69085bdf925",
+      "src": "/videos/web/video-c69085bdf925.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Robert freshpizzawheels",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-1e94118f028a",
+      "src": "/videos/web/video-1e94118f028a.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Scarface",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-6a0c3497360c",
+      "src": "/videos/web/video-6a0c3497360c.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Singapore - chromatic aberration",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-d376c349cbba",
+      "src": "/videos/web/video-d376c349cbba.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Обменник 2 music",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-54c528fb2d0f",
+      "src": "/videos/web/video-54c528fb2d0f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Покупка квартиры",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-a3bb802222dd",
+      "src": "/videos/web/video-a3bb802222dd.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Телевизор",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-935506cdf307",
+      "src": "/videos/web/video-935506cdf307.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Бабушким ремонт",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-5afbd7584291",
+      "src": "/videos/web/video-5afbd7584291.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Realestate рилс 2",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-2348b04b30a4",
+      "src": "/videos/web/video-2348b04b30a4.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Realestate рилс 10",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-ca0dbf89e541",
+      "src": "/videos/web/video-ca0dbf89e541.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Realestate рилс 11",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-938ecf9b9a8d",
+      "src": "/videos/web/video-938ecf9b9a8d.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Realestate рилс 6",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-aab4af7b5de0",
+      "src": "/videos/web/video-aab4af7b5de0.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Realestate рилс 9",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-224496a59990",
+      "src": "/videos/web/video-224496a59990.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Плинтус",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-43d8623bd995",
+      "src": "/videos/web/video-43d8623bd995.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Потоп",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-9adc73893630",
+      "src": "/videos/web/video-9adc73893630.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "1126",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-0ce5964f1714",
+      "src": "/videos/web/video-0ce5964f1714.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Поттер 2 другое интро",
+      "author": "Вероника",
+      "categories": [],
+      "tags": [],
+      "id": "video-d1c6570e8a2f",
+      "src": "/videos/web/video-d1c6570e8a2f.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Второй день из жизни гта",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-a3883a3f307d",
+      "src": "/videos/web/video-a3883a3f307d.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Один день из гта",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-f7cdd1a1fd17",
+      "src": "/videos/web/video-f7cdd1a1fd17.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Датский (звук)",
+      "author": "Оскар",
+      "categories": [
+        "ремонт"
+      ],
+      "tags": [],
+      "id": "video-63785320e9d7",
+      "src": "/videos/web/video-63785320e9d7.mp4",
+      "descriptionMarkdown": ""
+    },
+    {
+      "title": "Tattoo b-a with color",
+      "author": "",
+      "categories": [],
+      "tags": [],
+      "id": "video-4f718dd46320",
+      "src": "/videos/web/video-4f718dd46320.mp4",
       "descriptionMarkdown": ""
     }
   ]

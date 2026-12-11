@@ -57,9 +57,9 @@ export function localAdminPlugin(root = defaultRoot) {
     return current;
   }
 
-  async function state(sources) {
+  async function state(sources, acceptedPortfolio) {
     sources ??= await discover();
-    const portfolio = await store.read(sources);
+    const portfolio = acceptedPortfolio ?? await store.read(sources);
     let manifest;
     try { manifest = JSON.parse(await readFile(path.join(root, 'public/videos/web/manifest.json'), 'utf8')); }
     catch (error) {
@@ -180,8 +180,8 @@ export function localAdminPlugin(root = defaultRoot) {
             if (request.method === 'PUT') {
               const input = await readJson(request);
               const sources = await discover();
-              await store.save(input, sources);
-              return json(response, 200, await state(sources));
+              const accepted = await store.save(input, sources);
+              return json(response, 200, await state(sources, accepted));
             }
             throw new AdminError(405, 'Метод не поддерживается');
           }

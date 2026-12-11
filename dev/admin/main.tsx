@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
@@ -54,6 +54,9 @@ function AddChoice({ label, options, selected, onToggle, onCreate, disabled, tri
   const [value, setValue] = useState('');
   const container = useRef<HTMLDivElement>(null);
   const triggerButton = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const choiceList = useRef<HTMLDivElement>(null);
+  const [popupLayout, setPopupLayout] = useState({ top: 0, maxHeight: 0, ready: false });
   const dropdownId = useId();
   const choices = [...options, ...selected].filter((option, index, values) => values.findIndex(value => sameLabel(value, option)) === index);
   useEffect(() => {
@@ -65,6 +68,61 @@ function AddChoice({ label, options, selected, onToggle, onCreate, disabled, tri
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [open]);
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+  const choicesKey = choices.join('\0');
+  const selectionKey = selected.join('\0');
+  useLayoutEffect(() => {
+    if (!open || !popup.current || !choiceList.current) return;
+    const menu = popup.current;
+    const list = choiceList.current;
+    const anchor = container.current?.closest<HTMLElement>('.pills');
+    if (!anchor) return;
+    const viewport = window.visualViewport;
+    const header = document.querySelector<HTMLElement>('.admin-header');
+    let frame = 0;
+    const measure = () => {
+      const rect = anchor.getBoundingClientRect();
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      const topLimit = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? viewportTop) + 8;
+      const bottomLimit = viewportBottom - 8;
+      const belowStart = Math.max(rect.bottom + 8, topLimit);
+      const aboveEnd = Math.min(rect.top - 8, bottomLimit);
+      const below = Math.max(0, bottomLimit - belowStart);
+      const above = Math.max(0, aboveEnd - topLimit);
+      const style = getComputedStyle(menu);
+      const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+      // A constrained list retains its full scrollHeight, so its natural size
+      // can be measured without removing the current viewport constraint.
+      const naturalHeight = menu.scrollHeight + list.scrollHeight - list.clientHeight + borders;
+      const useBelow = naturalHeight <= below || (naturalHeight > above && below >= above);
+      const available = Math.floor(useBelow ? below : above);
+      const top = Math.round(useBelow ? belowStart - rect.top : aboveEnd - rect.top - Math.min(naturalHeight, available));
+      setPopupLayout(previous => previous.ready && previous.top === top && previous.maxHeight === available
+        ? previous : { top, maxHeight: available, ready: true });
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    observer?.observe(anchor);
+    observer?.observe(menu);
+    observer?.observe(list);
+    if (header) observer?.observe(header);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+    };
+  }, [open, choicesKey, selectionKey]);
   const create = () => {
     if (disabled || !value.trim()) return;
     onCreate(value.trim());
@@ -76,20 +134,20 @@ function AddChoice({ label, options, selected, onToggle, onCreate, disabled, tri
     }
   }}>
     <button ref={triggerButton} className={triggerClass} type="button" disabled={disabled} aria-label={label} aria-expanded={open} aria-controls={open ? dropdownId : undefined} onClick={() => setOpen(previous => !previous)}>{trigger}</button>
-    {open && <div id={dropdownId} className="choice-popover" role="group" aria-label={label}>
+    {open && <div ref={popup} id={dropdownId} className="choice-popover" role="group" aria-label={label} style={{ top: popupLayout.top, maxHeight: popupLayout.maxHeight, visibility: popupLayout.ready ? undefined : 'hidden' }}>
       <p className="choice-title">{label}</p>
-      <div className="choice-options">
-        {choices.map(option => <label className="choice-option" key={option}>
-          <input type="checkbox" checked={selected.some(value => sameLabel(value, option))} disabled={disabled} onChange={() => onToggle(option)} />
-          <span>{option}</span>
-        </label>)}
-        {!choices.length && <p className="choice-empty">Пока нет вариантов — добавьте первый.</p>}
-      </div>
       <div className="choice-create">
         <input aria-label={`Новый пункт: ${label}`} value={value} disabled={disabled} placeholder="Новый пункт" onChange={event => setValue(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter') { event.preventDefault(); create(); }
         }} />
         <button type="button" disabled={disabled || !value.trim()} onClick={create}>Добавить</button>
+      </div>
+      <div ref={choiceList} className="choice-options">
+        {choices.map(option => <label className="choice-option" key={option}>
+          <input type="checkbox" checked={selected.some(value => sameLabel(value, option))} disabled={disabled} onChange={() => onToggle(option)} />
+          <span>{option}</span>
+        </label>)}
+        {!choices.length && <p className="choice-empty">Пока нет вариантов — добавьте первый.</p>}
       </div>
     </div>}
   </div>;

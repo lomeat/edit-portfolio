@@ -80,16 +80,16 @@ button.pill-remove:hover:not(:disabled) { color: #fff; background: #573239; }
 .add-choice { position: static; display: inline-flex; }
 button.pill-add { min-height: 31px; width: 31px; padding: 0; border: 1px dashed #6b7165; border-radius: 100px; color: #c9e6a3; background: transparent; font-size: 21px; }
 .add-choice--open > button { border-color: #b7d992; }
-.choice-popover { display: block; position: absolute; top: 100%; left: 0; right: 0; z-index: 10; width: auto; margin-top: 8px; padding: 14px; border-radius: 12px; border: 1px solid #5b654e; background: #20241e; box-shadow: 0 12px 35px rgb(0 0 0 / 40%); }
-.choice-title { color: #d7ddcf; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
-.choice-options { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-label.choice-option { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px; border-radius: 7px; color: #e4e6e1; font-size: 13px; font-weight: 400; cursor: pointer; }
+.choice-popover { display: flex; flex-direction: column; position: absolute; left: 0; right: 0; z-index: 10; width: auto; padding: 10px; overflow: hidden; border-radius: 12px; border: 1px solid #5b654e; background: #20241e; box-shadow: 0 12px 35px rgb(0 0 0 / 40%); }
+.choice-title { flex-shrink: 0; color: #d7ddcf; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.choice-options { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+label.choice-option { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 6px; border-radius: 7px; color: #e4e6e1; font-size: 13px; font-weight: 400; cursor: pointer; }
 .choice-option:hover { background: rgb(201 230 163 / 8%); }
 .choice-option:has(input:checked) { background: rgb(201 230 163 / 12%); color: #e3f4cc; }
-.choice-option input { display: inline-block; flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: #c9e6a3; }
+.choice-option input { display: inline-block; flex: 0 0 16px; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: #c9e6a3; }
 .choice-option span { overflow-wrap: anywhere; min-width: 0; }
 .choice-empty { font-size: 12px; color: #a4ac9d; padding: 8px 0; }
-.choice-create { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #414a38; }
+.choice-create { display: flex; flex-shrink: 0; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; padding-bottom: 8px; border-bottom: 1px solid #414a38; }
 .choice-create input { flex: 1 1 110px; min-width: 0; margin: 0; font-size: 13px; }
 .choice-create button { min-height: 42px; padding: 8px 10px; font-size: 12px; }
 button.author-trigger { border-color: #99ac82; background: #273021; padding: 5px 11px; font-size: 12px; text-transform: capitalize; }

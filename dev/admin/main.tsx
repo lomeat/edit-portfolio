@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { ChangeEvent } from 'react';
 import './admin.css';
+import { removeAuthor } from './metadata-editing.mjs';
 
 type Difficulty = 'сложный' | 'средний' | 'простой';
 type Options = { authors: string[]; categories: string[]; tags: string[] };
@@ -22,7 +23,6 @@ type State = Portfolio & {
 };
 type UploadResult = { name: string; error?: string };
 const DRAFT_KEY = 'lomeat-admin-draft-v1';
-const SELECTION_KEY = 'lomeat-admin-selection-v1';
 
 function portfolioSignature(value: Pick<Portfolio, 'options' | 'reels'>) {
   return JSON.stringify({ options: value.options, reels: value.reels }, (_, item) => {
@@ -46,68 +46,98 @@ function sameLabel(a: string, b: string) {
   return a.toLocaleLowerCase('ru') === b.toLocaleLowerCase('ru');
 }
 
-function ChoiceField({ label, placeholder, options, selected, onSelect, onRemove, onCreate, disabled }: {
-  label: string;
-  placeholder: string;
-  options: string[];
-  selected: string[];
-  onSelect: (value: string) => void;
-  onRemove: (value: string) => void;
-  onCreate: (value: string) => void;
-  disabled: boolean;
+function AddChoice({ label, options, onSelect, onCreate, disabled }: {
+  label: string; options: string[]; onSelect: (value: string) => void;
+  onCreate: (value: string) => void; disabled: boolean;
 }) {
-  const [adding, setAdding] = useState(false);
-  const [newValue, setNewValue] = useState('');
-  const available = options.filter(option => !selected.some(value => sameLabel(value, option)));
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
   const create = () => {
-    if (!newValue.trim()) return;
-    onCreate(newValue.trim());
-    setNewValue('');
-    setAdding(false);
+    if (!value.trim()) return;
+    onCreate(value.trim()); setValue(''); setOpen(false);
   };
-  return <section className="choice-field">
-    <label>{label}
-      <select value="" disabled={disabled} onChange={event => onSelect(event.target.value)}>
-        <option value="">{placeholder}</option>
-        {available.map(option => <option key={option} value={option}>{option}</option>)}
-      </select>
-    </label>
-    {selected.length > 0 && <ul className="selection" aria-label={label}>
-      {selected.map(value => <li key={value}>
-        <span>{value}</span>
-        <button type="button" disabled={disabled} aria-label={`Убрать «${value}»`} onClick={() => onRemove(value)}>×</button>
-      </li>)}
-    </ul>}
-    {adding ? <div className="new-option">
-      <input
-        aria-label={`Новый пункт в списке «${label}»`}
-        autoFocus
-        value={newValue}
-        disabled={disabled}
-        placeholder="Название"
-        onChange={event => setNewValue(event.target.value)}
-        onKeyDown={event => {
-          if (event.key === 'Enter') { event.preventDefault(); create(); }
-          if (event.key === 'Escape') { setAdding(false); setNewValue(''); }
-        }}
-      />
-      <button type="button" disabled={disabled || !newValue.trim()} onClick={create}>Добавить</button>
-      <button type="button" className="quiet" disabled={disabled} onClick={() => setAdding(false)}>Отмена</button>
-    </div> : <button type="button" className="text-button" disabled={disabled} onClick={() => setAdding(true)}>+ Новый пункт</button>}
-  </section>;
+  return <span className={open ? 'add-choice add-choice--open' : 'add-choice'}>
+    <button className="pill-add" type="button" disabled={disabled} aria-label={label} aria-expanded={open} onClick={() => setOpen(previous => !previous)}>+</button>
+    {open && <span className="choice-popover">
+      <label>{label}<select value="" disabled={disabled} onChange={event => { if (event.target.value) { onSelect(event.target.value); setOpen(false); } }}>
+        <option value="">Выберите из списка</option>
+        {options.map(option => <option key={option} value={option}>{option}</option>)}
+      </select></label>
+      <span className="new-option"><input aria-label={`Новый пункт: ${label}`} value={value} disabled={disabled} placeholder="Или новый пункт" onChange={event => setValue(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); create(); } if (event.key === 'Escape') setOpen(false); }} />
+        <button type="button" disabled={disabled || !value.trim()} onClick={create}>Добавить</button>
+      </span>
+      <button type="button" className="text-button" onClick={() => setOpen(false)}>Закрыть</button>
+    </span>}
+  </span>;
+}
+
+function Preview({ src, title }: { src: string; title: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!container.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => setNear(entries[0].isIntersecting), { rootMargin: '300px' });
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => { setFailed(false); }, [src]);
+  useEffect(() => { if (!near) video.current?.pause(); }, [near]);
+  return <div ref={container} className="card-preview">
+    {src && near ? <video ref={video} controls playsInline preload="metadata" src={src} aria-label={`Предпросмотр «${title}»`} onError={() => setFailed(true)} onPlay={event => {
+      document.querySelectorAll<HTMLVideoElement>('.catalog video').forEach(element => { if (element !== event.currentTarget) element.pause(); });
+    }} /> : <button type="button" className="preview-placeholder" onClick={() => setNear(true)} disabled={!src}>{src ? 'Загрузить предпросмотр' : 'Видео недоступно'}</button>}
+    {failed && <p className="preview-error">Браузер не открыл этот исходник. Подготовьте веб-копию.</p>}
+  </div>;
+}
+
+function ReelCard({ reel, media, options, disabled, update, addOption }: {
+  reel: Reel; media?: State['media'][number]; options: Options; disabled: boolean;
+  update: (patch: Partial<Reel>) => void;
+  addOption: (kind: keyof Options, value: string) => void;
+}) {
+  const previewSrc = media?.prepared ? reel.src : media?.source ? '/videos/' + encodeURIComponent(media.source) : '';
+  const missingAuthor = !reel.author.trim();
+  const [editingAuthor, setEditingAuthor] = useState(false);
+  const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author) && !reel.categories.some(value => sameLabel(value, option)));
+  const tagOptions = options.tags.filter(option => !reel.tags.some(value => sameLabel(value, option)));
+  return <article className={`reel-card${missingAuthor ? ' reel-card--error' : ''}`} aria-label={reel.title || 'Работа без названия'}>
+    <Preview src={previewSrc} title={reel.title} />
+    <div className="card-body">
+      <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span>{missingAuthor && <strong>Укажите автора</strong>}</div>
+      <input className="card-title" aria-label={`Название ролика «${reel.title}»`} disabled={disabled} value={reel.title} placeholder="Название ролика" onChange={event => update({ title: event.target.value })} />
+      <fieldset disabled={disabled}>
+        <div className="card-field-label">Типы · автор первым</div>
+        <div className="pills pills--categories">
+          {reel.author ? <span className="pill pill--author"><button type="button" className="pill-value" aria-label={`Изменить автора ${reel.author}`} onClick={() => setEditingAuthor(previous => !previous)}>{reel.author}</button><button type="button" className="pill-remove" aria-label={`Убрать автора ${reel.author} у этого ролика`} onClick={() => update({ author: '' })}>×</button></span>
+            : <button type="button" className="pill missing-author" onClick={() => setEditingAuthor(previous => !previous)}>+ Автор</button>}
+          {reel.categories.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тип ${value}`} onClick={() => update({ categories: reel.categories.filter(item => item !== value) })}>×</button></span>)}
+          <AddChoice label="Добавить тип" options={categoryOptions} onSelect={value => update({ categories: [...reel.categories, value] })} onCreate={value => addOption('categories', value)} disabled={disabled} />
+        </div>
+        {editingAuthor && <div className="author-picker"><label>Автор<select value={reel.author} onChange={event => { update({ author: event.target.value }); setEditingAuthor(false); }}><option value="">Не задан</option>{options.authors.map(author => <option key={author} value={author}>{author}</option>)}</select></label><AddChoice label="Новый автор" options={[]} onSelect={value => update({ author: value })} onCreate={value => { addOption('authors', value); setEditingAuthor(false); }} disabled={disabled} /></div>}
+        <div className="card-field-label">Выполненные работы</div>
+        <div className="pills pills--tags">
+          <select className="difficulty-pill" data-difficulty={reel.difficulty || ''} aria-label={`Сложность ролика «${reel.title}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
+          {reel.tags.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тег ${value}`} onClick={() => update({ tags: reel.tags.filter(item => item !== value) })}>×</button></span>)}
+          <AddChoice label="Добавить тег" options={tagOptions} onSelect={value => update({ tags: [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
+        </div>
+      </fieldset>
+      <p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p>
+    </div>
+  </article>;
 }
 
 function Admin() {
   const [data, setData] = useState<State | null>(null);
   const [draft, setDraft] = useState<Portfolio | null>(null);
-  const [selectedId, setSelectedId] = useState('');
   const [search, setSearch] = useState('');
+  const [onlyMissingAuthors, setOnlyMissingAuthors] = useState(false);
   const [busy, setBusy] = useState<'loading' | 'saving' | 'uploading' | ''>('loading');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [uploads, setUploads] = useState<UploadResult[]>([]);
   const [uploadName, setUploadName] = useState('');
-  const [addingAuthor, setAddingAuthor] = useState(false);
   const [newAuthor, setNewAuthor] = useState('');
   const dirty = Boolean(draft && data && portfolioSignature(draft) !== portfolioSignature(data));
   const dirtyRef = useRef(dirty);
@@ -119,7 +149,6 @@ function Admin() {
   const adopt = (state: State) => {
     setData(state);
     setDraft({ revision: state.revision, options: state.options, reels: state.reels });
-    setSelectedId(previous => state.reels.some(reel => reel.id === previous) ? previous : state.reels[0]?.id || '');
   };
 
   const refresh = async (initial = false) => {
@@ -133,8 +162,6 @@ function Admin() {
       if (initial) {
         try {
           const saved = sessionStorage.getItem(DRAFT_KEY);
-          const selected = sessionStorage.getItem(SELECTION_KEY);
-          if (selected && state.reels.some(reel => reel.id === selected)) setSelectedId(selected);
           if (saved) {
             const recovered = JSON.parse(saved) as { draft: Portfolio; base: Portfolio };
             if (recovered.draft?.reels && recovered.base?.reels && portfolioSignature(recovered.draft) !== portfolioSignature(state)) {
@@ -161,10 +188,6 @@ function Admin() {
       else sessionStorage.removeItem(DRAFT_KEY);
     } catch { /* The on-screen draft remains usable when storage is full or disabled. */ }
   }, [data, draft, dirty]);
-  useEffect(() => {
-    if (!selectedId) return;
-    try { sessionStorage.setItem(SELECTION_KEY, selectedId); } catch { /* Selection remains available in memory. */ }
-  }, [selectedId]);
   useEffect(() => {
     if (!running) return;
     let cancelled = false;
@@ -194,12 +217,12 @@ function Admin() {
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  const updateReel = (patch: Partial<Reel>) => {
-    setDraft(previous => previous ? { ...previous, reels: previous.reels.map(reel => reel.id === selectedId ? { ...reel, ...patch } : reel) } : previous);
+  const updateReel = (reelId: string, patch: Partial<Reel>) => {
+    setDraft(previous => previous ? { ...previous, reels: previous.reels.map(reel => reel.id === reelId ? { ...reel, ...patch } : reel) } : previous);
     setNotice('');
   };
 
-  const addOption = (kind: keyof Options, value: string) => {
+  const addOption = (kind: keyof Options, value: string, reelId?: string) => {
     if (!draft) return;
     const cleaned = value.trim();
     if (!cleaned) return;
@@ -210,7 +233,7 @@ function Admin() {
       if (!previous) return previous;
       const options = existing ? previous.options : { ...previous.options, [kind]: [...previous.options[kind], chosen] };
       const reels = previous.reels.map(reel => {
-        if (reel.id !== selectedId) return reel;
+        if (reel.id !== reelId) return reel;
         if (kind === 'authors') return { ...reel, author: chosen };
         if (reel[kind].some(option => sameLabel(option, chosen))) return reel;
         return { ...reel, [kind]: [...reel[kind], chosen] };
@@ -218,6 +241,15 @@ function Admin() {
       return { ...previous, options, reels };
     });
     setNotice('');
+  };
+
+  const deleteAuthor = (author: string) => {
+    if (!draft || locked) return;
+    const result = removeAuthor(draft, author);
+    setDraft(result.portfolio);
+    setNotice(result.replacement
+      ? `Автор «${author}» удалён. В ${result.affected} работах заменён на «${result.replacement}». Сохраните изменения.`
+      : `Автор «${author}» удалён. В ${result.affected} работах автор снят — карточки выделены для настройки. Сохраните изменения.`);
   };
 
   const save = async () => {
@@ -267,12 +299,11 @@ function Admin() {
     {error ? <><p role="alert">{error}</p><button onClick={() => void refresh(true)}>Повторить загрузку</button></> : <p role="status">Загрузка списка…</p>}
   </main>;
 
-  const selected = draft.reels.find(reel => reel.id === selectedId);
-  const selectedMedia = data.media.find(media => media.id === selectedId);
   const query = search.trim().toLocaleLowerCase('ru');
-  const visible = draft.reels.filter(reel => [reel.title, reel.author, ...reel.categories, ...reel.tags].join(' ').toLocaleLowerCase('ru').includes(query));
+  const visible = draft.reels.filter(reel => (!onlyMissingAuthors || !reel.author.trim()) && [reel.title, reel.author, ...reel.categories, ...reel.tags].join(' ').toLocaleLowerCase('ru').includes(query));
   const preparedCount = data.media.filter(media => media.prepared).length;
-  const previewSrc = selectedMedia?.prepared ? selected?.src : selectedMedia?.source ? '/videos/' + encodeURIComponent(selectedMedia.source) : '';
+  const missingAuthors = draft.reels.filter(reel => !reel.author.trim()).length;
+  const mediaById = new Map(data.media.map(media => [media.id, media]));
 
   return <div className="admin">
     <header className="admin-header">
@@ -287,25 +318,7 @@ function Admin() {
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="success" role="status">{notice}</p>}
     </div>
-    <div className="workspace">
-      <aside className="library">
-        <div className="library-tools">
-          <label className="search">Найти работу<input type="search" value={search} placeholder="Название, автор или тег" onChange={event => setSearch(event.target.value)} /></label>
-          <p className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</p>
-        </div>
-        <nav className="reel-list" aria-label="Работы">
-          {visible.map(reel => {
-            const media = data.media.find(media => media.id === reel.id);
-            return <button key={reel.id} type="button" className={reel.id === selectedId ? 'reel-row selected' : 'reel-row'} aria-current={reel.id === selectedId ? 'true' : undefined} onClick={() => { setSelectedId(reel.id); setAddingAuthor(false); setNewAuthor(''); }}>
-              <span className="reel-row__title">{reel.title || 'Без названия'}</span>
-              <span className="reel-row__meta">{reel.author || 'Автор не задан'} · {media?.prepared ? 'Готов' : 'Нужна подготовка'}</span>
-            </button>;
-          })}
-          {!visible.length && <p className="empty-list">По запросу ничего не найдено.</p>}
-        </nav>
-        <button className="refresh quiet" disabled={locked} onClick={() => void refresh()}>Обновить с диска</button>
-      </aside>
-      <main className="content">
+    <main className="content">
         <section className="import-panel">
           <div><h2>Добавить видео</h2><p className="muted">Выберите видео одним пакетом. После загрузки подготовьте веб-копии, затем настройте работы.</p></div>
           <div className="import-actions">
@@ -321,38 +334,22 @@ function Admin() {
             <pre>{data.job.logs.join('\n') || 'Запускаю обработку…'}</pre>
           </details>}
         </section>
-        {selected ? <section className="editor" aria-label="Редактирование работы">
-          <div className="preview-pane">
-            {previewSrc ? <video key={previewSrc} controls playsInline preload="metadata" src={previewSrc} aria-label={`Предпросмотр «${selected.title}»`} /> : <div className="video-empty">Видео ещё не подготовлено</div>}
-            <p className="source-name">{selectedMedia?.source || selected.src}</p>
-            <div className="feed-label-preview">
-              <strong>{selected.title}</strong>
-              <div className="sample-categories">{[selected.author, ...selected.categories].filter(Boolean).map(value => <span key={value}>{value}</span>)}</div>
-              <div className="sample-tags">{selected.difficulty && <span data-difficulty={selected.difficulty}>{selected.difficulty}</span>}{selected.tags.map(value => <span key={value}>{value}</span>)}</div>
-            </div>
-          </div>
-          <div className="editor-fields">
-            <h2>Данные работы</h2>
-            <p className="muted">Начальные значения могут быть предложены по имени файла. Проверьте их по ролику.</p>
-            <fieldset disabled={locked}>
-              <label>Название<input value={selected.title} onChange={event => updateReel({ title: event.target.value })} placeholder="Название ролика" /></label>
-              <section className="author-field">
-                <label>Автор<select value={selected.author || ''} onChange={event => updateReel({ author: event.target.value })}><option value="">Не задан</option>{draft.options.authors.map(author => <option key={author} value={author}>{author}</option>)}</select></label>
-                <p className="field-note">Автор первым отображается среди категорий рядом с названием.</p>
-                {addingAuthor ? <div className="new-option">
-                  <input aria-label="Новый автор" autoFocus value={newAuthor} placeholder="Имя или название" onChange={event => setNewAuthor(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && newAuthor.trim()) { event.preventDefault(); addOption('authors', newAuthor); setAddingAuthor(false); setNewAuthor(''); } }} />
-                  <button type="button" disabled={!newAuthor.trim()} onClick={() => { addOption('authors', newAuthor); setAddingAuthor(false); setNewAuthor(''); }}>Добавить</button>
-                  <button type="button" className="quiet" onClick={() => setAddingAuthor(false)}>Отмена</button>
-                </div> : <button type="button" className="text-button" onClick={() => setAddingAuthor(true)}>+ Новый автор</button>}
-              </section>
-              <label>Сложность<select value={selected.difficulty || ''} onChange={event => updateReel({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">Не задана</option><option value="простой">Простой</option><option value="средний">Средний</option><option value="сложный">Сложный</option></select></label>
-              <ChoiceField key={selected.id + '-categories'} label="Категории" placeholder="Добавить категорию" options={draft.options.categories.filter(value => !sameLabel(value, selected.author || ''))} selected={selected.categories} onSelect={value => updateReel({ categories: [...selected.categories, value] })} onRemove={value => updateReel({ categories: selected.categories.filter(item => item !== value) })} onCreate={value => addOption('categories', value)} disabled={locked} />
-              <ChoiceField key={selected.id + '-tags'} label="Теги выполненных работ" placeholder="Добавить тег" options={draft.options.tags} selected={selected.tags} onSelect={value => updateReel({ tags: [...selected.tags, value] })} onRemove={value => updateReel({ tags: selected.tags.filter(item => item !== value) })} onCreate={value => addOption('tags', value)} disabled={locked} />
-            </fieldset>
-          </div>
-        </section> : <section className="no-reels"><h2>Добавьте первую работу</h2><p className="muted">Загрузите видео, чтобы заполнить название, автора и теги.</p></section>}
-      </main>
-    </div>
+      <details className="authors-panel">
+        <summary>Авторы · {draft.options.authors.length}</summary>
+        <p className="muted">Удаление действует на все работы. Если осталось одно похожее имя, оно подставится автоматически; иначе автор будет снят, а карточки выделены.</p>
+        <div className="pills author-library">{draft.options.authors.map(author => <span className="pill" key={author}><span>{author}</span><button className="pill-remove" type="button" disabled={locked} aria-label={`Удалить автора ${author} из всех работ и списка`} onClick={() => deleteAuthor(author)}>×</button></span>)}</div>
+        <div className="new-option"><input aria-label="Новый автор в общем списке" value={newAuthor} disabled={locked} placeholder="Добавить автора" onChange={event => setNewAuthor(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && newAuthor.trim()) { event.preventDefault(); addOption('authors', newAuthor); setNewAuthor(''); } }} /><button type="button" disabled={locked || !newAuthor.trim()} onClick={() => { addOption('authors', newAuthor); setNewAuthor(''); }}>Добавить</button></div>
+      </details>
+      <section className="catalog-tools" aria-label="Поиск и состояние работ">
+        <label className="search">Найти работу<input type="search" value={search} placeholder="Название, автор или тег" onChange={event => setSearch(event.target.value)} /></label>
+        <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>
+        <button className="quiet" disabled={locked} onClick={() => void refresh()}>Обновить с диска</button>
+      </section>
+      <section className="catalog" aria-label="Каталог работ">
+        {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
+      </section>
+      {!visible.length && <section className="no-reels"><h2>{draft.reels.length ? 'Работы не найдены' : 'Добавьте первую работу'}</h2><p className="muted">{draft.reels.length ? 'Измените запрос или выключите фильтр «Без автора».' : 'Загрузите видео, чтобы заполнить название, автора и теги.'}</p></section>}
+    </main>
   </div>;
 }
 

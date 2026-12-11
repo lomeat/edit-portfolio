@@ -29,6 +29,8 @@
 
 | [Слияние черновика](admin-merge.md) | 1 | approved |
 
+| [Заполненность карточек](admin-card-completeness.md) | 1 | approved |
+
 ## Формат документа
 
 ```markdown

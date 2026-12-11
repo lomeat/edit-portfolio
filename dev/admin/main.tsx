@@ -226,12 +226,18 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
   addOption: (kind: keyof Options, value: string) => void;
 }) {
   const previewSrc = media?.prepared ? reel.src : media?.source ? '/videos/' + encodeURIComponent(media.source) : '';
-  const missingAuthor = !reel.author.trim();
+  const missingFields = [
+    !reel.title.trim() && 'название',
+    !reel.author.trim() && 'автор',
+    !reel.tags.some(tag => tag.trim()) && 'теги',
+    !['простой', 'средний', 'сложный'].includes(reel.difficulty || '') && 'сложность',
+  ].filter(Boolean);
+  const complete = missingFields.length === 0;
   const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author));
-  return <article className={`reel-card${missingAuthor ? ' reel-card--error' : ''}`} aria-label={reel.title || 'Работа без названия'}>
+  return <article className={`reel-card ${complete ? 'reel-card--complete' : 'reel-card--error'}`} aria-label={reel.title || 'Работа без названия'}>
     <Preview src={previewSrc} title={reel.title} />
     <div className="card-body">
-      <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span>{missingAuthor && <strong>Укажите автора</strong>}</div>
+      <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span><strong className={complete ? 'card-status--complete' : 'card-status--incomplete'}>{complete ? 'Всё заполнено' : `Заполните: ${missingFields.join(', ')}`}</strong></div>
       <input className="card-title" aria-invalid={!reel.title.trim()} aria-label={`Название ролика «${reel.title}»`} disabled={disabled} value={reel.title} placeholder="Название ролика" onChange={event => update({ title: event.target.value })} />
       {!reel.title.trim() && <p className="field-error">Укажите название — изменения ожидают сохранения</p>}
       <fieldset disabled={disabled}>

@@ -1,5 +1,5 @@
 {
-  "revision": 535,
+  "revision": 542,
   "options": {
     "authors": [
       "Оскар",
@@ -1319,7 +1319,7 @@
       "difficulty": "средний"
     },
     {
-      "title": "Бабушким ремонт",
+      "title": "Бабушкин ремонт",
       "author": "Оскар",
       "categories": [
         "эксперт",
@@ -1338,7 +1338,7 @@
       "difficulty": "средний"
     },
     {
-      "title": "Realestate рилс 2",
+      "title": "Realestate 2",
       "author": "роберт",
       "categories": [
         "бизнес",
@@ -1355,7 +1355,7 @@
       "difficulty": "простой"
     },
     {
-      "title": "Realestate рилс 10",
+      "title": "Realestate 10",
       "author": "роберт",
       "categories": [
         "бизнес",
@@ -1372,7 +1372,7 @@
       "difficulty": "простой"
     },
     {
-      "title": "Realestate рилс 11",
+      "title": "Realestate 11",
       "author": "роберт",
       "categories": [
         "бизнес",
@@ -1389,7 +1389,7 @@
       "difficulty": "простой"
     },
     {
-      "title": "Realestate рилс 6",
+      "title": "Realestate 6",
       "author": "роберт",
       "categories": [
         "бизнес",
@@ -1406,7 +1406,7 @@
       "difficulty": "простой"
     },
     {
-      "title": "Realestate рилс 9",
+      "title": "Realestate 9",
       "author": "роберт",
       "categories": [
         "бизнес",
@@ -1499,7 +1499,7 @@
       "difficulty": "средний"
     },
     {
-      "title": "Второй день из жизни гта",
+      "title": "Второй день из гта",
       "author": "мышб",
       "categories": [
         "игры"

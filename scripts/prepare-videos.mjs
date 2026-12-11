@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { discoverVideoSources } from './discover-videos.mjs';
+import { MAX_WEB_VIDEO_BYTES, nextSizeLimitedCrf } from './video-size-limit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDirectory = path.join(root, 'public/videos');
@@ -108,12 +109,13 @@ for (const entry of sources) {
     try { inputHash = await sha256(sourcePath); }
     catch (error) {
       if (error.code !== 'ENOENT' || !oldEntry) throw error;
+      if (oldEntry.outputBytes >= MAX_WEB_VIDEO_BYTES) throw new Error('Для уменьшения веб-копии до 50 МБ нужен исходник');
       await prepareAudio(outputPath, oldEntry.outputSha256);
       console.log(`Original missing; retained prepared: ${entry.id}`);
       continue;
     }
     const sameEncoding = JSON.stringify(oldEntry?.encoding ?? previous.encoding) === JSON.stringify(encoding);
-    if (sameEncoding && oldEntry?.sourceSha256 === inputHash && oldEntry.output === entry.output) {
+    if (sameEncoding && oldEntry?.sourceSha256 === inputHash && oldEntry.output === entry.output && oldEntry.outputBytes < MAX_WEB_VIDEO_BYTES) {
       await prepareAudio(outputPath, oldEntry.outputSha256);
       videos.set(entry.id, { ...oldEntry, source: entry.source });
       await checkpoint();
@@ -134,16 +136,28 @@ for (const entry of sources) {
     const audioOptions = originalAudio?.codec_name === 'aac'
       ? ['-c:a', 'copy']
       : ['-c:a', 'aac', '-b:a', '160k'];
-    execFileSync('ffmpeg', [
-      '-hide_banner', '-loglevel', 'warning', '-nostats', '-nostdin', '-y', '-i', sourcePath,
-      ...audioInput, '-map', '0:v:0', '-map', audioMap,
-      '-c:v', encoding.videoCodec, '-preset', encoding.preset, '-crf', String(encoding.crf),
-      '-maxrate', encoding.maxrate, '-bufsize', encoding.bufsize,
-      '-vf', encoding.filter, '-pix_fmt', encoding.pixelFormat, '-threads', '4',
-      '-fps_mode', 'passthrough', ...audioOptions,
-      ...(!originalAudio ? ['-t', String(duration)] : []),
-      '-movflags', '+faststart', '-map_metadata', '0', temporaryPath,
-    ], { stdio: 'inherit' });
+    let appliedCrf = encoding.crf;
+    // A matching oversized prior encode is already a measured default-profile pass.
+    if (sameEncoding && oldEntry?.sourceSha256 === inputHash && oldEntry.outputBytes >= MAX_WEB_VIDEO_BYTES) {
+      appliedCrf = nextSizeLimitedCrf(oldEntry.appliedCrf ?? encoding.crf, oldEntry.outputBytes);
+    }
+    while (true) {
+      execFileSync('ffmpeg', [
+        '-hide_banner', '-loglevel', 'warning', '-nostats', '-nostdin', '-y', '-i', sourcePath,
+        ...audioInput, '-map', '0:v:0', '-map', audioMap,
+        '-c:v', encoding.videoCodec, '-preset', encoding.preset, '-crf', String(appliedCrf),
+        '-maxrate', encoding.maxrate, '-bufsize', encoding.bufsize,
+        '-vf', encoding.filter, '-pix_fmt', encoding.pixelFormat, '-threads', '4',
+        '-fps_mode', 'passthrough', ...audioOptions,
+        ...(!originalAudio ? ['-t', String(duration)] : []),
+        '-movflags', '+faststart', '-map_metadata', '0', temporaryPath,
+      ], { stdio: 'inherit' });
+      const bytes = (await stat(temporaryPath)).size;
+      if (bytes < MAX_WEB_VIDEO_BYTES) break;
+      const nextCrf = nextSizeLimitedCrf(appliedCrf, bytes);
+      console.log(`Size limit: ${entry.id} ${bytes} bytes, CRF ${appliedCrf} → ${nextCrf}`);
+      appliedCrf = nextCrf;
+    }
     if (await sha256(sourcePath) !== inputHash) throw new Error('Исходник изменился во время подготовки');
     const output = probe(temporaryPath);
     const outputVideo = output.streams.find(stream => stream.codec_type === 'video');
@@ -164,6 +178,7 @@ for (const entry of sources) {
       outputSha256,
       sourceBytes: (await stat(sourcePath)).size,
       outputBytes: (await stat(outputPath)).size,
+      appliedCrf,
       sourceDuration: duration,
       outputDuration: Number(output.format.duration),
       width: outputVideo.width,

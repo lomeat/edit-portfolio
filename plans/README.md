@@ -30,7 +30,7 @@
 
 | [Порядок основной ленты](reels-order.md) | 1 | implemented; user acceptance pending |
 
-| [Публикация и предел50МБ](publish-media-50mb.md) | 1 | in-progress |
+| [Публикация и предел50МБ](publish-media-50mb.md) | 1 | complete; future push by user |
 
 ## Формат документа
 

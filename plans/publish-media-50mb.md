@@ -1,6 +1,6 @@
 # Публикация библиотеки с пределом50МБ
 
-Редакция1, approved → in-progress, 2026-12-11. Прямые поручения: «запушь все»,
+Редакция1, complete; дальнейший push только пользователем, 2026-12-11. Прямые поручения: «запушь все»,
 «сжимаем как обычно все видео ... пока не будут меньше50мб».
 Разрешают подготовку, локальные коммиты и push main, затем проверку Vercel.
 
@@ -28,3 +28,19 @@ AAC81536063байт; исходники8223918264байт сохранены. П
 prepare84 Unchanged, без повторного сжатия. Build и58 Node-тестов прошли.
 Vercel доступ lomeat, проектprj_jPXvtj8WvAVZWCLOUMlpgZxvP5Zg, GitReadybaseline
 3ce8eda подтверждён CLI. Следующие этапы — rewrite/push/deploy verification.
+
+
+История подготовлена:22 локальных коммита сохранены по порядку/сообщениям/author,
+6 oversized blobs заменены в неопубликованном диапазоне. Backup ref
+`refs/heads/codex/backup-before-media-50mb-a3192ebedae5`, итоговое дерево неизменно. Новый snapshot
+`da54ef314afd7370fee26f94bfac373475cb0798a3ad687567731d2f492e30b9`; origin/main `3ce8eda9932590922b6d875d7d722f6b5fb4418a7d3add231ce42189f01a13e3`
+не изменялся. Проверка отправляемого диапазона не нашла blobs>=50000000байт.
+Обычный push main начат, безforce и без отправки backupветки.
+
+
+Публикация первого snapshot завершилась ДО нового запрета пользователя:
+GitHub main da54ef314afd7370fee26f94bfac373475cb0798a3ad687567731d2f492e30b9,
+VercelReady dpl_6NHwAiyY3R8RMYBDwPo3MXVmFddx, aliaslomeat-portfolio.vercel.app.
+ProductionJS совпал с localbuild, manifest84/<50MB, MP4/AAC HTTP206.
+Дальше пользователь отменил агентские push/deploy: только localcommits.
+Финальные документы не отправляются; ручной push делает пользователь.

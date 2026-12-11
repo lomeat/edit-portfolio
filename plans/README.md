@@ -18,18 +18,13 @@
 | [Подсказка и индикатор звука](reels-sound-controls.md) | 1 | in-progress |
 | [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | in-progress |
 | [Локальная панель работ](local-admin.md) | 1 | in-progress |
-
 | [Усложнение скачивания работ](video-download-deterrence.md) | 1 | completed; device acceptance pending |
-
 | [Каталог работ и удаление авторов](admin-catalog.md) | 3 | implemented; user acceptance pending |
-
 | [Живой каталог и автосохранение](admin-live-catalog.md) | 1 | implemented; user acceptance pending |
-
 | [Общие типы и теги](admin-vocabularies.md) | 1 | implemented; user acceptance pending |
-
 | [Слияние черновика](admin-merge.md) | 1 | implemented; user merge pending |
-
 | [Заполненность карточек](admin-card-completeness.md) | 2 | implemented; user acceptance pending |
+| [Удаление видео](admin-delete-video.md) | 1 | implemented; user acceptance pending |
 
 ## Формат документа
 

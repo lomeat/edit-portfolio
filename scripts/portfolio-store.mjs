@@ -2,6 +2,7 @@ import { readFile, writeFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { suggestMetadata } from './discover-videos.mjs';
+import { deleteReelFiles, ReelDeletionError } from './delete-reel.mjs';
 
 export class AdminError extends Error {
   constructor(status, message) {
@@ -101,6 +102,23 @@ export function createPortfolioStore(root) {
   return {
     read(sources) {
       return serial(() => reconcile(sources));
+    },
+    remove(id, input, sources, deletionOptions) {
+      return serial(async () => {
+        if (input?.confirm !== true) throw new AdminError(400, 'Подтвердите удаление ролика');
+        if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id)) throw new AdminError(400, 'Некорректный ID ролика');
+        const existing = await reconcile(sources);
+        if (input.revision !== existing.revision) throw new AdminError(409, 'Данные изменились. Обновите каталог перед удалением.');
+        if (!existing.reels.some(reel => reel.id === id)) throw new AdminError(404, 'Ролик уже удалён или не найден');
+        const portfolio = { ...existing, revision: existing.revision + 1, reels: existing.reels.filter(reel => reel.id !== id) };
+        try {
+          const retained = await deleteReelFiles(root, id, portfolio, write, deletionOptions);
+          return { portfolio, sources: retained };
+        } catch (error) {
+          if (error instanceof ReelDeletionError) throw new AdminError(error.status, error.message);
+          throw error;
+        }
+      });
     },
     save(input, sources) {
       return serial(async () => {

@@ -44,6 +44,13 @@ async function readJson(request) {
 export function localAdminPlugin(root = defaultRoot) {
   let child;
   let discovering = Promise.resolve([]);
+  let catalogQueue = Promise.resolve();
+  let deleting = false;
+  function catalogTask(task) {
+    const result = catalogQueue.then(task);
+    catalogQueue = result.catch(() => {});
+    return result;
+  }
   const store = createPortfolioStore(root);
   const job = { running: false, logs: [], error: null };
   const originalsDirectory = path.resolve(root, 'public/videos');
@@ -57,7 +64,11 @@ export function localAdminPlugin(root = defaultRoot) {
     return current;
   }
 
-  async function state(sources, acceptedPortfolio) {
+  function state(sources, acceptedPortfolio) {
+    return catalogTask(() => stateUnlocked(sources, acceptedPortfolio));
+  }
+
+  async function stateUnlocked(sources, acceptedPortfolio) {
     sources ??= await discover();
     const portfolio = acceptedPortfolio ?? await store.read(sources);
     let manifest;
@@ -129,6 +140,7 @@ export function localAdminPlugin(root = defaultRoot) {
       // is consumed only by the public entry, keeping the editor and its draft alive.
       if (this.environment?.name === 'client' && !isOriginal(file)) {
         for (const module of context.modules) this.environment.moduleGraph.invalidateModule(module);
+        if (deleting) return [];
         context.server.ws.send({ type: 'custom', event: 'portfolio:updated', data: {} });
         if (file === manifestPath) context.server.ws.send({ type: 'custom', event: 'admin:catalog-changed', data: {} });
       }
@@ -179,16 +191,44 @@ export function localAdminPlugin(root = defaultRoot) {
             if (request.method === 'GET') return json(response, 200, await state());
             if (request.method === 'PUT') {
               const input = await readJson(request);
-              const sources = await discover();
-              const accepted = await store.save(input, sources);
-              return json(response, 200, await state(sources, accepted));
+              const acceptedState = await catalogTask(async () => {
+                const sources = await discover();
+                const accepted = await store.save(input, sources);
+                return stateUnlocked(sources, accepted);
+              });
+              return json(response, 200, acceptedState);
             }
             throw new AdminError(405, 'Метод не поддерживается');
           }
-          if (url.pathname === '/__admin/api/upload' && request.method === 'POST') return json(response, 201, await upload(request, url));
+          const deletion = url.pathname.match(/^\/__admin\/api\/reels\/([^/]+)$/);
+          if (deletion) {
+            if (request.method !== 'DELETE') throw new AdminError(405, 'Метод не поддерживается');
+            const input = await readJson(request);
+            let id;
+            try { id = decodeURIComponent(deletion[1]); }
+            catch { throw new AdminError(400, 'Некорректный ID ролика'); }
+            const deletedState = await catalogTask(async () => {
+              if (job.running) throw new AdminError(409, 'Дождитесь завершения подготовки видео перед удалением');
+              const sources = await discover();
+              deleting = true;
+              try {
+                const accepted = await store.remove(id, input, sources);
+                return await stateUnlocked(accepted.sources, accepted.portfolio);
+              } finally {
+                deleting = false;
+                server.ws.send({ type: 'custom', event: 'admin:catalog-changed', data: {} });
+                server.ws.send({ type: 'custom', event: 'portfolio:updated', data: {} });
+              }
+            });
+            return json(response, 200, deletedState);
+          }
+          if (url.pathname === '/__admin/api/upload'  && request.method === 'POST') return json(response, 201, await upload(request, url));
           if (url.pathname === '/__admin/api/prepare' && request.method === 'POST') {
-            prepare();
-            return json(response, 202, await state());
+            const preparingState = await catalogTask(async () => {
+              prepare();
+              return stateUnlocked();
+            });
+            return json(response, 202, preparingState);
           }
           throw new AdminError(404, 'Запрос не найден');
         })().catch(error => {

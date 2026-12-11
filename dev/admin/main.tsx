@@ -220,10 +220,11 @@ function Preview({ src, title }: { src: string; title: string }) {
   </div>;
 }
 
-function ReelCard({ reel, media, options, disabled, update, addOption }: {
+function ReelCard({ reel, media, options, disabled, update, addOption, deleteDisabledReason, deleting, onDelete }: {
   reel: Reel; media?: State['media'][number]; options: Options; disabled: boolean;
   update: (patch: Partial<Reel>) => void;
   addOption: (kind: keyof Options, value: string) => void;
+  deleteDisabledReason: string; deleting: boolean; onDelete: () => void;
 }) {
   const previewSrc = media?.prepared ? reel.src : media?.source ? '/videos/' + encodeURIComponent(media.source) : '';
   const missingFields = [
@@ -260,6 +261,9 @@ function ReelCard({ reel, media, options, disabled, update, addOption }: {
         </div>
       </fieldset>
       <p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p>
+      <div className="card-actions">
+        <button type="button" className="delete-video" disabled={Boolean(deleteDisabledReason)} title={deleteDisabledReason || `Удалить «${reel.title}» и его файлы`} onClick={onDelete}>{deleting ? 'Удаляю…' : 'Удалить видео'}</button>
+      </div>
     </div>
   </article>;
 }
@@ -269,8 +273,9 @@ function Admin() {
   const [draft, setDraft] = useState<Portfolio | null>(null);
   const [search, setSearch] = useState('');
   const [onlyMissingAuthors, setOnlyMissingAuthors] = useState(false);
-  const [busy, setBusy] = useState<'loading' | 'uploading' | ''>('loading');
+  const [busy, setBusy] = useState<'loading' | 'uploading' | 'deleting' | ''>('loading');
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState('');
   const [saveError, setSaveError] = useState('');
   const [mergeConflicts, setMergeConflicts] = useState<MergeConflict[]>([]);
   const conflictsRef = useRef<MergeConflict[]>([]);
@@ -564,6 +569,51 @@ function Admin() {
     const accepted = results.filter(result => !result.error).length;
     setNotice(accepted ? `Загружено файлов: ${accepted}. Запустите подготовку, чтобы добавить их в ленту.` : 'Новые файлы не добавлены. Посмотрите результат загрузки.');
   }
+  function deletionBlockReason() {
+    if (conflictsRef.current.length || blocked.current) return 'Сначала разрешите конфликт или ошибку сохранения.';
+    if (isDirty() || inFlight.current || saving) return 'Дождитесь автосохранения изменений.';
+    if (data?.job.running) return 'Дождитесь завершения подготовки видео.';
+    if (busyRef.current || synchronizing.current || merging || syncing) return 'Дождитесь завершения текущей операции.';
+    return '';
+  }
+  async function deleteVideo(id: string) {
+    const reason = deletionBlockReason();
+    if (reason) { setError(reason); return; }
+    const reel = draftRef.current?.reels.find(item => item.id === id);
+    const media = data?.media.find(item => item.id === id);
+    if (!reel || !media || !baseRef.current) { setError('Обновите каталог: данные этого видео уже изменились.'); return; }
+    const confirmation = `Удалить видео «${reel.title || 'Без названия'}»?\n\nБудут удалены:\n• исходник public/videos/${media.source}\n• веб-копия ${reel.src}\n• отдельные аудиодорожки этого ролика из public/videos/web\n\nРолик исчезнет из каталога и основной ленты. Это действие нельзя отменить.`;
+    if (!window.confirm(confirmation)) return;
+    const changedReason = deletionBlockReason();
+    if (changedReason) { setError(changedReason); return; }
+    const revision = baseRef.current.revision;
+    operation('deleting'); setDeletingId(id); setError(''); setNotice('');
+    synchronizing.current = true; setSyncing(true);
+    let needsRefresh = false;
+    try {
+      const state = await request<State>(`reels/${encodeURIComponent(id)}`, {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ revision, confirm: true }),
+      });
+      if (!mounted.current) return;
+      // A newer local buffer, if one appeared, still goes through the safe merge.
+      applyServer(state);
+      setNotice(`Видео «${reel.title || 'Без названия'}» и его файлы удалены.`);
+    } catch (caught) {
+      needsRefresh = true;
+      if (mounted.current) setError(caught instanceof Error ? caught.message : 'Не удалось удалить видео.');
+    } finally {
+      synchronizing.current = false;
+      if (mounted.current) {
+        operation(''); setSyncing(false); setDeletingId('');
+        if (needsRefresh || catalogPending.current) {
+          catalogPending.current = false;
+          await syncCatalog();
+        }
+        if (!blocked.current && isDirty()) scheduleSave();
+      }
+    }
+  }
   async function prepare() {
     if (locked || isDirty() || inFlight.current) return;
     setError(''); setNotice(''); operation('loading');
@@ -583,6 +633,7 @@ function Admin() {
   const missingAuthors = draft.reels.filter(reel => !reel.author.trim()).length;
   const mediaById = new Map(data.media.map(media => [media.id, media]));
   const invalidTitles = draft.reels.some(reel => !reel.title.trim());
+  const deleteDisabledReason = deletionBlockReason();
   const saveState = mergeConflicts.length ? `Нужно выбрать версии: ${mergeConflicts.length}` : saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : invalidTitles ? 'Укажите названия роликов' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
 
   return <div className="admin">
@@ -649,8 +700,9 @@ function Admin() {
         <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>
         <button className="quiet" disabled={locked} onClick={() => void syncCatalog()}>Обновить с диска</button>
       </section>
+      {deleteDisabledReason && <p className="delete-hint">Удаление видео недоступно: {deleteDisabledReason.charAt(0).toLocaleLowerCase('ru') + deleteDisabledReason.slice(1)}</p>}
       <section className="catalog" aria-label="Каталог работ">
-        {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
+        {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} deleteDisabledReason={deleteDisabledReason} deleting={deletingId === reel.id} onDelete={() => void deleteVideo(reel.id)} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
       </section>
       {!visible.length && <section className="no-reels"><h2>{draft.reels.length ? 'Работы не найдены' : 'Добавьте первую работу'}</h2><p className="muted">{draft.reels.length ? 'Измените запрос или выключите фильтр «Без автора».' : 'Загрузите видео, чтобы заполнить название, автора и теги.'}</p></section>}
     </main>

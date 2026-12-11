@@ -18,18 +18,13 @@
 | [Подсказка и индикатор звука](reels-sound-controls.md) | 1 | approved |
 | [Кадрирование на вытянутых экранах](reels-responsive-crop.md) | 1 | approved |
 | [Локальная панель работ](local-admin.md) | 1 | approved |
-
 | [Усложнение скачивания работ](video-download-deterrence.md) | 1 | approved |
-
 | [Каталог работ и удаление авторов](admin-catalog.md) | 3 | approved |
-
 | [Живой каталог и автосохранение](admin-live-catalog.md) | 1 | approved |
-
 | [Общие типы и теги](admin-vocabularies.md) | 1 | approved |
-
 | [Слияние черновика](admin-merge.md) | 1 | approved |
-
 | [Заполненность карточек](admin-card-completeness.md) | 2 | approved |
+| [Удаление видео](admin-delete-video.md) | 1 | approved |
 
 ## Формат документа
 

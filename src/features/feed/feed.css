@@ -235,7 +235,7 @@ video {
 .reel-tags__heading > .pill-strip {
   flex: 1 1 0;
 }
-.reel-tags__heading:has(> .pill-strip)::before {
+.reel-tags__heading:has(> .reel-tags__title + .pill-strip)::before {
   content: '';
   flex: none;
   width: 4px;

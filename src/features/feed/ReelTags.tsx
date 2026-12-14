@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Reel } from '../../types/reel';
 import { pillLayout } from './pillLayout.mjs';
 
+const SHOW_REEL_TITLES = false;
+
 function PillStrip({ className, label, children }: {
   className: string;
   label: string;
@@ -62,15 +64,19 @@ export function ReelTags({ title, author, categories = [], tags = [], difficulty
   difficulty?: Reel['difficulty'];
 }) {
   const normalizedAuthor = author?.trim().toLocaleLowerCase('ru');
+  const showTitle = SHOW_REEL_TITLES && Boolean(title);
+  const hasHeading = showTitle || categories.length > 0;
+  const hasWork = Boolean(difficulty) || tags.length > 0;
+  if (!hasHeading && !hasWork) return null;
 
   return <div className="reel-tags">
-    <div className="reel-tags__heading">
-      <span className="reel-tags__title">{title}</span>
+    {hasHeading && <div className="reel-tags__heading">
+      {showTitle && <span className="reel-tags__title">{title}</span>}
       {categories.length > 0 && <PillStrip className="reel-tags__categories" label="Категории ролика">
         {categories.map(category => <li key={category} className={normalizedAuthor && category.trim().toLocaleLowerCase('ru') === normalizedAuthor ? 'reel-tags__author' : undefined}>{category.charAt(0).toLocaleUpperCase('ru') + category.slice(1)}</li>)}
       </PillStrip>}
-    </div>
-    {(difficulty || tags.length > 0) && <PillStrip className="reel-tags__work" label="Сложность и выполненные работы">
+    </div>}
+    {hasWork && <PillStrip className="reel-tags__work" label="Сложность и выполненные работы">
       {difficulty && <li className="reel-tags__difficulty" data-difficulty={difficulty}>{difficulty}</li>}
       {tags.map(tag => <li key={tag}>{tag.toLocaleLowerCase('ru')}</li>)}
     </PillStrip>}

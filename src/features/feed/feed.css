@@ -191,7 +191,7 @@ video {
   position: relative;
   min-height: 28px;
   padding: 0 9px;
-  border: 1px solid rgb(255 255 255 / 42%);
+  border: 1px solid rgb(255 255 255 / 60%);
   border-radius: 8px;
   background: rgb(0 0 0 / 16%);
   color: inherit;
@@ -199,6 +199,27 @@ video {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+}
+.reel-info__shine {
+  position: absolute;
+  top: -0.5px;
+  left: -0.5px;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: white;
+  animation: order-shine 7s linear infinite;
+}
+.reel-info__shine rect:first-child { stroke-width: 2; filter: blur(2px); opacity: .7; }
+.reel-info__shine rect:nth-child(2) { filter: blur(.65px); }
+@keyframes order-shine {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-info__shine { display: none; animation: none; }
 }
 .reel-info__author-row:focus-visible,
 .reel-info__preview-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
@@ -526,7 +547,7 @@ video {
   width: 36px;
   height: calc(1.4em + 6px);
   padding: 0;
-  border: none;
+  border: 1px solid rgb(255 255 255 / 55%);
   border-radius: 999px;
   background: rgb(255 255 255 / 22%);
   color: #fff;

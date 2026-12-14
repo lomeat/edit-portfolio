@@ -527,8 +527,8 @@ video {
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: white;
-  color: #111;
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
   font: inherit;
   font-size: 12px;
   font-weight: 650;

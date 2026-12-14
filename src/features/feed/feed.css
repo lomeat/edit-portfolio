@@ -255,6 +255,9 @@ video {
   border-radius: 999px;
   background: rgb(0 0 0 / 16%);
 }
+.reel-tags__categories li.reel-tags__author {
+  border-color: #99ac82;
+}
 .reel-tags__work {
   display: flex;
   flex-wrap: wrap;

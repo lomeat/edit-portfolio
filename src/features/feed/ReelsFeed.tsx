@@ -159,7 +159,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
                   <span className="reel-info__order">Заказать монтаж</span>
                 </a>
-                <ReelTags title={reel.title} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
+                <ReelTags title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
               </div>
             </div>
           </section>

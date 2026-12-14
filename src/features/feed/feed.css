@@ -141,7 +141,7 @@ video {
 .reel-info {
   position: absolute;
   inset: auto 0 0;
-  padding: 18px var(--description-inset) max(24px, env(safe-area-inset-bottom));
+  padding: 14px 16px max(20px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent, rgb(0 0 0 / 46%) 46%, rgb(0 0 0 / 65%));
   color: #fff;
   text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
@@ -150,13 +150,13 @@ video {
 .reel-info__author-row {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   color: inherit;
   text-decoration: none;
 }
 .reel-info__avatar {
-  width: 46px;
-  height: 46px;
+  width: 34px;
+  height: 34px;
   flex: none;
   position: relative;
   overflow: hidden;
@@ -173,14 +173,14 @@ video {
   transform: translate(-50%, -50%);
 }
 .reel-info__author {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .reel-info__handle {
   color: var(--handle-color);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   white-space: nowrap;
 }
@@ -189,13 +189,13 @@ video {
   align-items: center;
   flex: none;
   position: relative;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 28px;
+  padding: 0 9px;
   border: 1px solid rgb(255 255 255 / 42%);
   border-radius: 8px;
   background: rgb(0 0 0 / 16%);
   color: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -206,74 +206,68 @@ video {
   .reel-info__author-row:hover .reel-info__order { background: rgb(255 255 255 / 17%); }
 }
 .reel-tags {
-  margin-top: 10px;
-  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 13px;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .reel-tags__heading {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 18px;
+  gap: 6px;
   color: #eee;
 }
 .reel-tags__title {
+  order: -1;
+  flex: none;
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 400;
 }
-.reel-tags__categories {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: 6px;
-  width: max-content;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: #eee;
-  font-size: 13px;
+.reel-tags__title:not(:only-child) {
+  max-width: 60%;
 }
-.reel-tags__categories[data-inline]::before {
+.reel-tags__heading:has(> .pill-strip)::before {
   content: '';
-  position: absolute;
-  left: -11px;
-  top: 50%;
+  flex: none;
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: var(--handle-color);
-  transform: translateY(-50%);
+}
+.reel-tags__categories,
+.reel-tags__work {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.reel-tags__categories li,
+.reel-tags__work li {
+  flex: none;
+  border-radius: 999px;
 }
 .reel-tags__categories li {
-  flex: none;
-  max-width: 100%;
-  padding: 3px 12px;
+  padding: 2px 10px;
   border: 1px solid rgb(255 255 255 / 42%);
-  border-radius: 999px;
   background: rgb(0 0 0 / 16%);
 }
 .reel-tags__categories li.reel-tags__author {
   border-color: #99ac82;
 }
 .reel-tags__work {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
   text-shadow: none;
 }
 .reel-tags__work li {
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 3px 9px;
   background: rgb(255 255 255 / 10%);
   color: #fff;
-  font-size: 13px;
-  line-height: 1.4;
 }
 .reel-tags__work .reel-tags__difficulty[data-difficulty='сложный'] {
   background: rgb(173 48 56 / 58%);
@@ -513,4 +507,30 @@ video {
 @media (min-aspect-ratio: 171/320) and (max-aspect-ratio: 9/16) {
   .video-frame { width: 100%; height: 100%; }
   video { object-fit: cover; }
+}
+
+.pill-strip {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pill-strip > ul {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pill-strip > ul::-webkit-scrollbar { display: none; }
+.pill-strip > button {
+  position: absolute;
+  inset: 0 auto 0 var(--counter-left);
+  width: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: white;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
 }

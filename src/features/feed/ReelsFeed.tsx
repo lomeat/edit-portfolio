@@ -142,7 +142,15 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                 onContextMenu={event => event.preventDefault()}
                 draggable={false}
               />
-              <div className="reel-info" onClick={event => event.stopPropagation()}>
+              <div
+                className="reel-info"
+                onClickCapture={event => {
+                  if (event.detail && (event.target as Element).closest('.pill-strip') && (consumeClick() || isMoving())) {
+                    event.stopPropagation();
+                  }
+                }}
+                onClick={event => event.stopPropagation()}
+              >
                 <a
                   className="reel-info__author-row"
                   href="https://t.me/lomeat"
@@ -159,7 +167,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                   <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
                   <span className="reel-info__order">Заказать монтаж</span>
                 </a>
-                <ReelTags title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
+                <ReelTags key={reel.id} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
               </div>
             </div>
           </section>

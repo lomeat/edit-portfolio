@@ -9,6 +9,8 @@ type MotionCallbacks = {
 type Drag = {
   id: number;
   target: Element;
+  strip: HTMLUListElement | null;
+  scrollStart: number;
   x: number;
   y: number;
   axis: 'pending' | 'vertical' | 'horizontal';
@@ -98,7 +100,9 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
 
     const target = event.target instanceof Element ? event.target : element;
     target.setPointerCapture(event.pointerId);
+    const strip = target.closest('.pill-strip')?.querySelector('ul') ?? null;
     drag = {
+      strip, scrollStart: strip?.scrollLeft ?? 0,
       id: event.pointerId, target, x: event.clientX, y: event.clientY, axis: 'pending',
       startedAt: event.timeStamp, peakOffset: 0,
       sample: 0, sampledAt: event.timeStamp, velocity: 0,
@@ -115,7 +119,10 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
       drag.axis = Math.abs(dy) > dx ? 'vertical' : 'horizontal';
       suppressClick = true;
     }
-    if (drag.axis !== 'vertical') return;
+    if (drag.axis === 'horizontal') {
+      if (drag.strip) drag.strip.scrollLeft = drag.scrollStart + drag.x - event.clientX;
+      return;
+    }
 
     if (dy !== drag.sample) {
       const now = event.timeStamp;

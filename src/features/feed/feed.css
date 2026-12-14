@@ -222,7 +222,8 @@ video {
 }
 .reel-tags__title {
   order: -1;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -230,6 +231,9 @@ video {
 }
 .reel-tags__title:not(:only-child) {
   max-width: 60%;
+}
+.reel-tags__heading > .pill-strip {
+  flex: 1 1 0;
 }
 .reel-tags__heading:has(> .pill-strip)::before {
   content: '';

@@ -13,15 +13,21 @@ function PillStrip({ className, label, children }: {
   useLayoutEffect(() => {
     const row = list.current!;
     const items = Array.from(row.children);
+    const author = items[0]?.matches('.reel-tags__author') ? items[0] : null;
+    const counterSpace = 41;
     let ends: number[] = [];
     let width = 0;
     const update = () => {
-      const layout = pillLayout(ends, width, Math.max(0, row.scrollLeft), 41);
+      const layout = pillLayout(ends, width, Math.max(0, row.scrollLeft), counterSpace);
       setRemaining(layout.remaining);
       row.style.clipPath = layout.remaining ? 'inset(0 ' + (width - layout.visible) + 'px 0 0)' : '';
       row.parentElement!.style.setProperty('--counter-left', (layout.visible + 5) + 'px');
     };
     const measure = () => {
+      const reserve = author
+        ? Math.ceil(author.getBoundingClientRect().width) + (items.length > 1 ? counterSpace : 0)
+        : 0;
+      row.parentElement!.style.minWidth = reserve ? `min(${reserve}px, 100% - 16px)` : '';
       const rect = row.getBoundingClientRect();
       width = rect.width;
       ends = items.map(item => item.getBoundingClientRect().right - rect.left + row.scrollLeft);

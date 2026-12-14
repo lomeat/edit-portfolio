@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Reel } from '../../types/reel';
-import { pillLayout } from './pillLayout.mjs';
+import { hiddenPills } from './pillLayout.mjs';
 
 const SHOW_REEL_TITLES = false;
 
@@ -11,48 +11,75 @@ function PillStrip({ className, label, children }: {
 }) {
   const list = useRef<HTMLUListElement>(null);
   const [remaining, setRemaining] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const work = className === 'reel-tags__work';
 
   useLayoutEffect(() => {
     const row = list.current!;
-    const items = Array.from(row.children);
-    const author = items[0]?.matches('.reel-tags__author') ? items[0] : null;
-    const counterSpace = 41;
-    let ends: number[] = [];
-    let width = 0;
-    const update = () => {
-      const layout = pillLayout(ends, width, Math.max(0, row.scrollLeft), counterSpace);
-      setRemaining(layout.remaining);
-      row.style.clipPath = layout.remaining ? 'inset(0 ' + (width - layout.visible) + 'px 0 0)' : '';
-      row.parentElement!.style.setProperty('--counter-left', (layout.visible + 5) + 'px');
-    };
+    const strip = row.parentElement!;
+    const control = row.lastElementChild as HTMLLIElement;
+    const items = Array.from(row.children).slice(0, -1) as HTMLLIElement[];
     const measure = () => {
-      const reserve = author
-        ? Math.ceil(author.getBoundingClientRect().width) + (items.length > 1 ? counterSpace : 0)
-        : 0;
-      row.parentElement!.style.minWidth = reserve ? `min(${reserve}px, 100% - 16px)` : '';
-      const rect = row.getBoundingClientRect();
-      width = rect.width;
-      ends = items.map(item => item.getBoundingClientRect().right - rect.left + row.scrollLeft);
-      update();
+      for (const item of items) item.hidden = false;
+      const gap = parseFloat(getComputedStyle(row).columnGap);
+      const widths = items.map(item => item.getBoundingClientRect().width);
+      const button = control.firstElementChild!;
+      const buttonWidth = parseFloat(getComputedStyle(button).width);
+      const count = hiddenPills(widths, row.getBoundingClientRect().width, gap, buttonWidth);
+      setRemaining(count);
+      if (!count) setExpanded(false);
+      control.hidden = !count;
+      const open = expanded && count > 0;
+      const collapsing = closing && count > 0;
+      items.forEach((item, index) => {
+        const extra = index >= items.length - count;
+        item.toggleAttribute('data-extra', extra);
+        item.hidden = extra && !open && !collapsing;
+      });
+      const height = collapsing ? button.getBoundingClientRect().height : row.getBoundingClientRect().height;
+      strip.style.height = height + 'px';
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(row);
-    items.forEach(item => observer.observe(item));
-    row.addEventListener('scroll', update);
+    document.fonts.addEventListener('loadingdone', measure);
     return () => {
       observer.disconnect();
-      row.removeEventListener('scroll', update);
+      document.fonts.removeEventListener('loadingdone', measure);
     };
-  }, [children]);
+  }, [children, expanded, closing]);
 
-  return <div className="pill-strip">
-    <ul className={className} ref={list} aria-label={label}>{children}</ul>
-    {remaining > 0 && <button type="button" aria-label={label + ', ещё ' + remaining}
-      onClick={() => {
-        const row = list.current!;
-        row.scrollTo({ left: row.scrollWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      }}>+{remaining}</button>}
+  const toggle = () => {
+    setClosing(expanded && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setExpanded(!expanded);
+  };
+
+  // A reversed or interrupted transition may never fire transitionend.
+  useLayoutEffect(() => {
+    if (!closing) return;
+    const timeout = setTimeout(() => setClosing(false), 260);
+    return () => clearTimeout(timeout);
+  }, [closing]);
+
+  return <div className="pill-strip" data-work={work || undefined}
+    data-overflow={remaining > 0 || undefined} data-expanded={expanded || undefined}
+    onClick={work && remaining ? toggle : undefined}
+    onTransitionEnd={event => {
+      if (event.propertyName === 'height') setClosing(false);
+    }}>
+    <ul className={className} ref={list} aria-label={label}>
+      {children}
+      <li className="pill-strip__control" hidden={!remaining}>
+        <button type="button" aria-expanded={expanded} onClick={work ? undefined : toggle}
+          aria-label={expanded ? 'Свернуть: ' + label : label + ', ещё ' + remaining}>
+          {expanded ? <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 10.5 8 5.5 13 10.5" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" strokeLinejoin="round" />
+          </svg> : '+' + remaining}
+        </button>
+      </li>
+    </ul>
   </div>;
 }
 

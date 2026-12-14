@@ -1,1 +1,1 @@
-export function pillLayout(ends: number[], width: number, left: number, reserve: number): { remaining: number; visible: number };
+export function hiddenPills(widths: number[], width: number, gap: number, buttonWidth: number): number;

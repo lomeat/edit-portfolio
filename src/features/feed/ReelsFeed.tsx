@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
+import { reelHref } from '../../data/reel-links.mjs';
 import { ReelTags } from './ReelTags';
 import { SoundIcon } from './SoundIcon';
 import { advance, slotRole, wrap } from './navigation.mjs';
@@ -23,6 +24,13 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
   const [, refreshCache] = useState(0);
   const count = reels.length;
+  const activeId = reels[position.index]?.id;
+  useEffect(() => {
+    if (!activeId) return;
+    const href = reelHref(window.location.href, activeId);
+    if (href !== window.location.href) window.history.replaceState(window.history.state, '', href);
+  }, [activeId]);
+
   const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents } =
     useFeedPlayback(initialUrl.current, reels[0]?.src);
 
@@ -94,7 +102,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       ref={container}
       tabIndex={0}
       aria-label="Лента работ. Листайте вверх и вниз. Нажмите на видео для звука."
-      data-active-id={reels[position.index]?.id}
+      data-active-id={activeId}
       data-muted={muted}
       onClick={event => toggleSoundFromInput(event.detail)}
       onContextMenu={event => event.preventDefault()}

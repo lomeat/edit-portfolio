@@ -75,3 +75,21 @@ test('editing metadata cannot replace a video source', async t => {
   await assert.rejects(store.save(portfolio, sources), error => error.status === 400);
   assert.equal(await readFile(filename, 'utf8'), before);
 });
+
+test('new cards retain server date and pin across saves and rediscovery', async t => {
+  const { store, sources } = await fixture(t);
+  const added = [...sources, { id: 'two', source: 'two.mp4', output: 'two.mp4' }];
+  const state = await store.read(added);
+  const date = state.reels[1].addedAt;
+  assert.ok(Number.isFinite(Date.parse(date)));
+  state.reels[1].pinned = true;
+  state.reels[1].addedAt = 'fake';
+  await store.save(state, added);
+  const saved = await store.read(added);
+  assert.equal(saved.reels[1].addedAt, date);
+  assert.equal(saved.reels[1].pinned, true);
+  saved.reels[1].pinned = 'false';
+  await assert.rejects(store.save(saved, added), error => error.status === 400);
+  saved.reels[1].pinned = false;
+  assert.equal((await store.save(saved, added)).reels[1].pinned, false);
+});

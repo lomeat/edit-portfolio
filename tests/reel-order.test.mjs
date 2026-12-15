@@ -1,40 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orderReels } from '../src/data/reel-order.mjs';
+import { startWithReel } from '../src/data/reel-links.mjs';
 
-const pins = ['design-move', 'video-5e81411bf470', 'video-d1c6570e8a2f'];
-const rows = ids => ids.map(id => Object.freeze({ id, title: id }));
+const now = Date.parse('2026-12-15T12:00:00Z');
+const at = days => new Date(now - days * 86400000).toISOString();
+const input = Object.freeze([
+  { id: 'old', addedAt: at(7.01) }, { id: 'p', pinned: true, addedAt: at(1) },
+  { id: 'week', addedAt: at(7) }, { id: 'q', pinned: true },
+  { id: 'a', addedAt: at(2) }, { id: 'unknown' }, { id: 'b', addedAt: at(2) },
+  { id: 'unpin', addedAt: at(0), pinned: false },
+].map(Object.freeze));
+const ids = list => list.map(row => row.id);
 
-test('the three opening works stay pinned while the tail is shuffled as an exact permutation', () => {
-  const input = Object.freeze(rows(['a', pins[2], 'b', pins[0], 'c', pins[1], 'd']));
-  const original = input.map(row => row.id);
-  const result = orderReels(input, () => 0);
-  assert.deepEqual(result.slice(0, 3).map(row => row.id), pins);
-  assert.deepEqual(result.slice(3).map(row => row.id), ['b', 'c', 'd', 'a']);
-  assert.equal(new Set(result.map(row => row.id)).size, input.length);
-  assert.deepEqual(result.map(row => row.id).sort(), [...original].sort());
-  assert.deepEqual(input.map(row => row.id), original);
-  for (const row of result) assert(input.includes(row));
+test('shuffle pins and old works independently, newest first in between, no duplicates', () => {
+  const recent = ['unpin', 'b', 'a', 'week'];
+  assert.deepEqual(ids(orderReels(input, () => 0, now)), ['q', 'p', ...recent, 'unknown', 'old']);
+  assert.deepEqual(ids(orderReels(input, () => .99, now)), ['p', 'q', ...recent, 'old', 'unknown']);
 });
-
-test('missing opening works are skipped without empty slots or extra entries', () => {
-  const input = rows(['a', pins[2], 'b']);
-  const result = orderReels(input, () => .999);
-  assert.deepEqual(result.map(row => row.id), [pins[2], 'a', 'b']);
+test('direct link still selects a non-pinned work', () => {
+  const result = startWithReel(orderReels(input), 'https://example.com/?id=old');
+  assert.equal(result[0].id, 'old');
+  assert.equal(new Set(ids(result)).size, input.length);
 });
-
-test('random choices affect only the unpinned portion', () => {
-  const input = rows([...pins, 'a', 'b', 'c']);
-  const first = orderReels(input, () => 0);
-  const second = orderReels(input, () => .999);
-  assert.deepEqual(first.slice(0, 3), second.slice(0, 3));
-  assert.notDeepEqual(first.slice(3), second.slice(3));
-});
-
-test('empty, single and only-pinned catalogues need no random choice', () => {
-  const unusedRandom = () => { throw new Error('random is not needed'); };
-  assert.deepEqual(orderReels([], unusedRandom), []);
-  const single = rows(['only']);
-  assert.deepEqual(orderReels(single, unusedRandom), single);
-  assert.deepEqual(orderReels(rows([...pins].reverse()), unusedRandom).map(row => row.id), pins);
+test('empty, single and unpinned former opening works', () => {
+  assert.deepEqual(orderReels([]), []);
+  const single = [{ id: 'only', pinned: true }];
+  assert.deepEqual(orderReels(single), single);
+  assert.deepEqual(ids(orderReels([{ id: 'design-move' }, { id: 'today', addedAt: at(0) }], Math.random, now)), ['today', 'design-move']);
 });

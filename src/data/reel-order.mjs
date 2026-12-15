@@ -1,14 +1,24 @@
-const pinnedIds = ['design-move', 'video-5e81411bf470', 'video-d1c6570e8a2f'];
+const week = 7 * 24 * 60 * 60 * 1000;
 
-/** Keep the opening works fixed and shuffle the rest without mutating the catalogue. */
-export function orderReels(reels, random = Math.random) {
-  const byId = new Map(reels.map(reel => [reel.id, reel]));
-  const pinned = pinnedIds.map(id => byId.get(id)).filter(Boolean);
-  const pinnedSet = new Set(pinnedIds);
-  const tail = reels.filter(reel => !pinnedSet.has(reel.id));
-  for (let index = tail.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(random() * (index + 1));
-    [tail[index], tail[other]] = [tail[other], tail[index]];
+function shuffle(items, random) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
   }
-  return [...pinned, ...tail];
+}
+
+export function orderReels(reels, random = Math.random, now = Date.now()) {
+  const pinned = [];
+  const recent = [];
+  const older = [];
+  for (const reel of reels) {
+    if (reel.pinned) pinned.push(reel);
+    else if (Date.parse(reel.addedAt) >= now - week) recent.push(reel);
+    else older.push(reel);
+  }
+  shuffle(pinned, random);
+  shuffle(older, random);
+  // Later catalogue entries win when several files were discovered together.
+  recent.reverse().sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
+  return [...pinned, ...recent, ...older];
 }

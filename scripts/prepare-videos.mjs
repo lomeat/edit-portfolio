@@ -6,10 +6,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoverVideoSources } from './discover-videos.mjs';
 import { acquireMediaLock } from './media-lock.mjs';
-import { webSourceUrl } from './media-files.mjs';
+import { inspectMediaFiles, webSourceUrl } from './media-files.mjs';
 import { MAX_WEB_VIDEO_BYTES, nextSizeLimitedCrf } from './video-size-limit.mjs';
 
-export async function prepareVideos(root, { keepOriginals = false } = {}) {
+export async function prepareVideos(root, { keepOriginals = false, pendingOnly = false } = {}) {
 const release = await acquireMediaLock(root);
 try {
 const sourceDirectory = path.join(root, 'public/videos');
@@ -57,11 +57,18 @@ await mkdir(outputDirectory, { recursive: true });
 const previous = await readManifest();
 const videos = new Map();
 const failures = [];
+const ready = new Set();
+const byId = new Map(sources.map(source => [source.id, source]));
 // Keep accepted, unprocessed files visible while a large batch is running.
 for (const video of previous.videos) {
   if (!directFilename(video.output)) continue;
+  const source = byId.get(video.id);
+  if (!source) continue;
   try {
-    if (await sha256(path.join(outputDirectory, video.output)) === video.outputSha256) {
+    // Match the catalogue's lightweight file checks. Ready files never enter
+    // the hashing, ffprobe or original cleanup paths in an admin batch.
+    if (pendingOnly && (await inspectMediaFiles(root, source, video)).prepared) ready.add(video.id);
+    if (ready.has(video.id) || await sha256(path.join(outputDirectory, video.output)) === video.outputSha256) {
       videos.set(video.id, JSON.stringify(previous.encoding) === JSON.stringify(encoding)
         ? video
         : { ...video, encoding: video.encoding ?? previous.encoding });
@@ -78,7 +85,12 @@ async function checkpoint() {
   } finally { await rm(temporary, { force: true }); }
 }
 
-for (const entry of sources) {
+const queue = sources.filter(source => !ready.has(source.id));
+if (pendingOnly && !queue.length) {
+  console.log('Нет видео для подготовки.');
+  return;
+}
+for (const entry of queue) {
   const temporaryPath = path.join(outputDirectory, `${entry.id}.preparing.mp4`);
   let stagedAudio;
   try {
@@ -187,7 +199,7 @@ for (const entry of sources) {
   }
 }
 await checkpoint();
-console.log(`Prepared ${videos.size} videos; original cleanup ${keepOriginals ? 'disabled' : 'only after successful verification'}. Manifest: public/videos/web/manifest.json`);
+console.log(`Prepared ${queue.length - failures.length} videos; original cleanup ${keepOriginals ? 'disabled' : 'only after successful verification'}. Manifest: public/videos/web/manifest.json`);
 if (failures.length) {
   console.error(`Не подготовлены: ${failures.join(', ')}. Готовые работы сохранены.`);
   throw new Error(`Не подготовлены: ${failures.join(', ')}`);
@@ -256,6 +268,6 @@ function verifyAudio(filename, videoPath) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const rootIndex = process.argv.indexOf('--root');
   const root = rootIndex >= 0 ? path.resolve(process.argv[rootIndex + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  try { await prepareVideos(root, { keepOriginals: process.argv.includes('--keep-originals') }); }
+  try { await prepareVideos(root, { keepOriginals: process.argv.includes('--keep-originals'), pendingOnly: process.argv.includes('--pending-only') }); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

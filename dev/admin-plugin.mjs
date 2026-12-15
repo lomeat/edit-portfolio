@@ -99,7 +99,7 @@ export function localAdminPlugin(root = defaultRoot) {
     job.running = true;
     job.logs = [];
     job.error = null;
-    child = spawn(process.execPath, [path.join(root, 'scripts/prepare-videos.mjs')], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+    child = spawn(process.execPath, [path.join(root, 'scripts/prepare-videos.mjs'), '--pending-only'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', log);
     child.stderr.on('data', log);
     child.on('error', error => { job.error = error.message; log(error.message); });

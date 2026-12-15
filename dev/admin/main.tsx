@@ -12,6 +12,8 @@ type Reel = {
   id: string;
   src: string;
   title: string;
+  addedAt?: string;
+  pinned?: boolean;
   author: string;
   categories: string[];
   tags: string[];
@@ -227,8 +229,9 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
   deleteDisabledReason: string; deleting: boolean; onDelete: () => void;
 }) {
   const previewSrc = media?.prepared ? media.src : media?.originalExists ? '/videos/' + encodeURIComponent(media.source) : '';
+  const filename = media?.source || reel.src;
+  const pinAction = reel.pinned ? 'Открепить' : 'Закрепить';
   const missingFields = [
-    !reel.title.trim() && 'название',
     !reel.author.trim() && 'автор',
     !reel.categories.some(value => value.trim()) && 'типы',
     !reel.tags.some(tag => tag.trim()) && 'теги',
@@ -236,13 +239,19 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
   ].filter(Boolean);
   const complete = missingFields.length === 0;
   const categoryOptions = options.categories.filter(option => !sameLabel(option, reel.author));
-  return <article className={`reel-card ${complete ? 'reel-card--complete' : 'reel-card--error'}`} aria-label={reel.title || 'Работа без названия'}>
-    <button type="button" className="delete-video" disabled={Boolean(deleteDisabledReason)} aria-label={`Удалить видео «${reel.title || 'Без названия'}»`} aria-busy={deleting} data-deleting={deleting} title={deleteDisabledReason || `Удалить «${reel.title}» и его файлы`} onClick={onDelete}><PillIcon kind="close" /></button>
-    <Preview src={previewSrc} title={reel.title} />
+  return <article className={`reel-card ${complete ? 'reel-card--complete' : 'reel-card--error'}`} aria-label={filename}>
+    <button type="button" className="pin-video" disabled={disabled} title={pinAction}
+      aria-label={`${pinAction} «${filename}»`} aria-pressed={Boolean(reel.pinned)}
+      onClick={() => update({ pinned: !reel.pinned })}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path transform="rotate(40 12 12)" d="M7 3h10v2l-1.5 1v5l3 2v2h-13v-2l3-2V6L7 5ZM12 15v7" />
+      </svg>
+    </button>
+    <button type="button" className="delete-video" disabled={Boolean(deleteDisabledReason)} aria-label={`Удалить видео «${filename}»`} aria-busy={deleting} data-deleting={deleting} title={deleteDisabledReason || `Удалить «${filename}» и его файлы`} onClick={onDelete}><PillIcon kind="close" /></button>
+    <Preview src={previewSrc} title={filename} />
     <div className="card-body">
       <div className="card-status"><span>{media?.prepared ? 'Готов к показу' : 'Нужна подготовка'}</span><strong className={complete ? 'card-status--complete' : 'card-status--incomplete'}>{complete ? 'Всё заполнено' : `Заполните: ${missingFields.join(', ')}`}</strong></div>
-      <input className="card-title" aria-invalid={!reel.title.trim()} aria-label={`Название ролика «${reel.title}»`} disabled={disabled} value={reel.title} placeholder="Название ролика" onChange={event => update({ title: event.target.value })} />
-      {!reel.title.trim() && <p className="field-error">Укажите название — изменения ожидают сохранения</p>}
+      <h3 className="card-title">{filename}</h3>
       <fieldset disabled={disabled}>
         <div className="card-field-label">Типы · автор первым</div>
         <div className="pills pills--categories">
@@ -254,14 +263,14 @@ function ReelCard({ reel, media, options, disabled, update, addOption, deleteDis
         <div className="pills pills--tags">
           <span className="difficulty-control" data-difficulty={reel.difficulty || ''}>
             <span className="difficulty-size" aria-hidden="true">{reel.difficulty || '+ сложность'}</span>
-            <select className="difficulty-pill" aria-label={`Сложность ролика «${reel.title}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
+            <select className="difficulty-pill" aria-label={`Сложность ролика «${filename}»`} value={reel.difficulty || ''} onChange={event => update({ difficulty: (event.target.value || undefined) as Difficulty | undefined })}><option value="">+ сложность</option><option value="простой">простой</option><option value="средний">средний</option><option value="сложный">сложный</option></select>
             <span className="difficulty-arrow" aria-hidden="true"><PillIcon kind="chevron" /></span>
           </span>
           {reel.tags.map(value => <span className="pill" key={value}><span>{value}</span><button type="button" className="pill-remove" aria-label={`Убрать тег ${value}`} onClick={() => update({ tags: reel.tags.filter(item => item !== value) })}><PillIcon kind="close" /></button></span>)}
           <AddChoice label="Теги выполненных работ" options={options.tags} selected={reel.tags} onToggle={value => update({ tags: reel.tags.some(item => sameLabel(item, value)) ? reel.tags.filter(item => !sameLabel(item, value)) : [...reel.tags, value] })} onCreate={value => addOption('tags', value)} disabled={disabled} />
         </div>
       </fieldset>
-      <div className="source-info"><p className="source-name" title={media?.source || reel.src}>{media?.source || reel.src}</p><p className="source-status">{media?.originalExists ? 'Исходник есть' : 'Только веб-копия'}</p></div>
+      <p className="source-status">{media?.originalExists ? 'Исходник есть' : 'Только веб-копия'}</p>
     </div>
   </article>;
 }
@@ -287,7 +296,6 @@ function Admin() {
   const baseRef = useRef<Portfolio | null>(null);
   const draftRef = useRef<Portfolio | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const titleSaveAfter = useRef(0);
   const inFlight = useRef(false);
   const synchronizing = useRef(false);
   const catalogPending = useRef(false);
@@ -313,7 +321,7 @@ function Admin() {
   }
   function scheduleSave(delay = 0) {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => { saveTimer.current = null; void saveCurrent(); }, Math.max(delay, titleSaveAfter.current - Date.now()));
+    saveTimer.current = setTimeout(() => { saveTimer.current = null; void saveCurrent(); }, delay);
   }
   function applyServer(state: State) {
     const base = baseRef.current;
@@ -366,7 +374,6 @@ function Admin() {
     if (!mounted.current || blocked.current || !isDirty() || !baseRef.current || !draftRef.current) return;
     if (inFlight.current) return; // Its completion will drain newer edits.
     if (synchronizing.current || busyRef.current) { scheduleSave(100); return; }
-    if (draftRef.current.reels.some(reel => !reel.title.trim())) return;
     const sent: Portfolio = { ...draftRef.current, revision: baseRef.current.revision };
     inFlight.current = true;
     setSaving(true);
@@ -472,7 +479,7 @@ function Admin() {
         setNotice('Восстановлены изменения этой вкладки.');
       } else adopt(state);
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Не удалось загрузить список.'); }
-    finally { if (mounted.current) { operation(''); if (!blocked.current && isDirty()) scheduleSave(1000); } }
+    finally { if (mounted.current) { operation(''); if (!blocked.current && isDirty()) scheduleSave(); } }
   }
   useEffect(() => {
     mounted.current = true;
@@ -510,7 +517,6 @@ function Admin() {
     if (!current || locked) return;
     publishDraft({ ...current, reels: current.reels.map(reel => reel.id === reelId ? { ...reel, ...patch } : reel) });
     setNotice('');
-    if ('title' in patch) titleSaveAfter.current = Date.now() + 1000;
     scheduleSave();
   }
   function addOption(kind: keyof Options, value: string, reelId?: string) {
@@ -580,7 +586,7 @@ function Admin() {
     const reel = draftRef.current?.reels.find(item => item.id === id);
     const media = data?.media.find(item => item.id === id);
     if (!reel || !media || !baseRef.current) { setError('Обновите каталог: данные этого видео уже изменились.'); return; }
-    const confirmation = `Удалить видео «${reel.title || 'Без названия'}»?\n\nБудут удалены:${media.originalExists ? `\n• исходник public/videos/${media.source}` : ''}\n• веб-копия ${reel.src} (если есть)\n• отдельные аудиодорожки этого ролика из public/videos/web\n\nРолик исчезнет из каталога и основной ленты. Это действие нельзя отменить.`;
+    const confirmation = `Удалить видео «${media.source}»?\n\nБудут удалены:${media.originalExists ? `\n• исходник public/videos/${media.source}` : ''}\n• веб-копия ${reel.src} (если есть)\n• отдельные аудиодорожки этого ролика из public/videos/web\n\nРолик исчезнет из каталога и основной ленты. Это действие нельзя отменить.`;
     if (!window.confirm(confirmation)) return;
     const changedReason = deletionBlockReason();
     if (changedReason) { setError(changedReason); return; }
@@ -596,7 +602,7 @@ function Admin() {
       if (!mounted.current) return;
       // A newer local buffer, if one appeared, still goes through the safe merge.
       applyServer(state);
-      setNotice(`Видео «${reel.title || 'Без названия'}» и его файлы удалены.`);
+      setNotice(`Видео «${media.source}» и его файлы удалены.`);
     } catch (caught) {
       needsRefresh = true;
       if (mounted.current) setError(caught instanceof Error ? caught.message : 'Не удалось удалить видео.');
@@ -620,26 +626,34 @@ function Admin() {
     finally { operation(''); }
   }
 
-    if (!data || !draft) return <main className="startup">
+  if (!data || !draft) return <main className="startup">
     <h1>Работы портфолио</h1>
     {error ? <><p role="alert">{error}</p><button onClick={() => void initialLoad()}>Повторить загрузку</button></> : <p role="status">Загрузка списка…</p>}
   </main>;
 
   const query = search.trim().toLocaleLowerCase('ru');
-  const visible = draft.reels.filter(reel => (!onlyMissingAuthors || !reel.author.trim()) && [reel.title, reel.author, ...reel.categories, ...reel.tags].join(' ').toLocaleLowerCase('ru').includes(query));
+  const mediaById = new Map(data.media.map(media => [media.id, media]));
+  const visible = draft.reels.filter(reel => {
+    if (onlyMissingAuthors && reel.author.trim()) return false;
+    const filename = mediaById.get(reel.id)?.source || reel.src;
+    return [filename, reel.author, ...reel.categories, ...reel.tags].join(' ').toLocaleLowerCase('ru').includes(query);
+  });
+  // Keep the draft in server order. Old rows without dates fall back to reverse catalogue order.
+  const addedTime = (reel: Reel) => Date.parse(reel.addedAt ?? '') || 0;
+  visible.reverse().sort((a, b) => addedTime(b) - addedTime(a));
+  const pinned = visible.filter(reel => reel.pinned);
+  const others = visible.filter(reel => !reel.pinned);
   const preparedCount = data.media.filter(media => media.prepared).length;
   const missingAuthors = draft.reels.filter(reel => !reel.author.trim()).length;
-  const mediaById = new Map(data.media.map(media => [media.id, media]));
-  const invalidTitles = draft.reels.some(reel => !reel.title.trim());
   const deleteDisabledReason = deletionBlockReason();
-  const saveState = mergeConflicts.length ? `Нужно выбрать версии: ${mergeConflicts.length}` : saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : invalidTitles ? 'Укажите названия роликов' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
+  const saveState = mergeConflicts.length ? `Нужно выбрать версии: ${mergeConflicts.length}` : saveError ? 'Ошибка сохранения' : saving ? 'Сохраняю…' : dirty ? 'Изменения ожидают сохранения…' : 'Все изменения сохранены';
 
   return <div className="admin">
     <header className="admin-header">
       <div><a className="brand" href="/" target="_blank" rel="noreferrer">Мышб <span>@lomeat</span></a><h1>Работы портфолио</h1></div>
       <div className="header-actions">
         <a className="preview-link" href="/" target="_blank" rel="noreferrer">Открыть портфолио ↗</a>
-        <span className="save-state" title={saveState} data-error={Boolean(saveError || invalidTitles)} aria-live="polite">{saveState}</span>
+        <span className="save-state" title={saveState} data-error={Boolean(saveError)} aria-live="polite">{saveState}</span>
       </div>
     </header>
     <div className="messages" aria-live="polite">
@@ -655,12 +669,12 @@ function Admin() {
         <h2>Спорные поля · {mergeConflicts.length}</h2>
         <p className="muted">Правки разных полей уже объединены. Здесь выберите нужную версию; после последнего выбора изменения сохранятся автоматически.</p>
         {mergeConflicts.map(conflict => {
-          const labels: Record<string, string> = { title: 'Название', author: 'Автор', categories: 'Типы', tags: 'Теги', difficulty: 'Сложность', descriptionMarkdown: 'Описание', authors: 'Авторы' };
+          const labels: Record<string, string> = { title: 'Название', pinned: 'Закрепление', author: 'Автор', categories: 'Типы', tags: 'Теги', difficulty: 'Сложность', descriptionMarkdown: 'Описание', authors: 'Авторы' };
           const row = draft.reels.find(reel => reel.id === conflict.reelId);
           const localValue = conflict.reelId === null ? draft.options[conflict.field as keyof Options] : row?.[conflict.field as keyof Reel];
-          const display = (value: unknown) => Array.isArray(value) ? value.join(', ') || 'Не задано' : value == null || value === '' ? 'Не задано' : String(value);
+          const display = (value: unknown) => conflict.field === 'pinned' ? (value ? 'Закреплено' : 'Не закреплено') : Array.isArray(value) ? value.join(', ') || 'Не задано' : value == null || value === '' ? 'Не задано' : String(value);
           return <article className="merge-field" key={`${conflict.reelId ?? 'options'}:${conflict.field}`}>
-            <h3>{conflict.reelId === null ? 'Общий список' : row?.title || 'Работа'} · {labels[conflict.field] || conflict.field}</h3>
+            <h3>{conflict.reelId === null ? 'Общий список' : mediaById.get(conflict.reelId)?.source || 'Работа'} · {labels[conflict.field] || conflict.field}</h3>
             <div className="merge-versions">
               <div><p>{display(localValue)}</p><button type="button" disabled={saving || Boolean(busy) || merging || syncing} onClick={() => resolveConflict(conflict, 'local')}>Моя версия</button></div>
               <div><p>{display(conflict.server)}</p><button type="button" disabled={saving || Boolean(busy) || merging || syncing} onClick={() => resolveConflict(conflict, 'server')}>Сохранённая версия</button></div>
@@ -676,9 +690,9 @@ function Admin() {
           <div className="import-actions">
             <input ref={fileInput} className="file-input" type="file" accept=".mp4,.mov,.m4v,.webm,video/mp4,video/quicktime,video/webm" multiple onChange={event => void upload(event)} />
             <button type="button" disabled={locked || dirty || saving} onClick={() => fileInput.current?.click()}>{busy === 'uploading' ? 'Загрузка файлов…' : 'Выбрать видео'}</button>
-            <button type="button" disabled={locked || dirty || saving || !data.media.some(media => !media.prepared || media.originalExists)} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
+            <button type="button" disabled={locked || dirty || saving || preparedCount === data.media.length} onClick={() => void prepare()}>{running ? 'Подготовка идёт…' : 'Подготовить видео'}</button>
           </div>
-          <p className="muted import-note">После подготовки и проверки веб-копий исходники удаляются автоматически, включая уже подготовленные работы. Для повторного сжатия потребуется вернуть исходник. Настройки сохраняются автоматически; действия с видео доступны после завершения сохранения.</p>
+          <p className="muted import-note">Подготовка обрабатывает только видео без готовой веб-копии. После проверки новой копии исходник удаляется автоматически. Настройки сохраняются сразу.</p>
           {uploadName && <p role="status">Загружается {uploadName}</p>}
           {uploads.length > 0 && <details><summary>Результат загрузки · {uploads.length}</summary><ul className="upload-results">{uploads.map((file, index) => <li key={index} className={file.error ? 'failed' : ''}>{file.name} — {file.error || 'загружен'}</li>)}</ul></details>}
           {(running || data.job.logs.length > 0 || data.job.error) && <details className="job" open={running}>
@@ -694,14 +708,20 @@ function Admin() {
       </details>
       {(['categories', 'tags'] as const).map(kind => <VocabularyPanel key={kind} kind={kind} values={draft.options[kind]} disabled={locked} onCreate={value => addOption(kind, value)} onRename={(from, to) => editSharedVocabulary(kind, from, to)} onRemove={value => editSharedVocabulary(kind, value)} />)}
       <section className="catalog-tools" aria-label="Поиск и состояние работ">
-        <label className="search">Найти работу<input type="search" value={search} placeholder="Название, автор или тег" onChange={event => setSearch(event.target.value)} /></label>
+        <label className="search">Найти работу<input type="search" value={search} placeholder="Имя файла, автор, тип или тег" onChange={event => setSearch(event.target.value)} /></label>
         <div className="catalog-counts"><span className="muted">{draft.reels.length} работ · {preparedCount} готовы к показу</span><button type="button" className={onlyMissingAuthors ? 'problem-filter active' : 'problem-filter'} aria-pressed={onlyMissingAuthors} onClick={() => setOnlyMissingAuthors(previous => !previous)}>Без автора: {missingAuthors}</button></div>
         <button className="quiet" disabled={locked} onClick={() => void syncCatalog()}>Обновить с диска</button>
       </section>
-      <section className="catalog" aria-label="Каталог работ">
-        {visible.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} deleteDisabledReason={deleteDisabledReason} deleting={deletingId === reel.id} onDelete={() => void deleteVideo(reel.id)} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
-      </section>
-      {!visible.length && <section className="no-reels"><h2>{draft.reels.length ? 'Работы не найдены' : 'Добавьте первую работу'}</h2><p className="muted">{draft.reels.length ? 'Измените запрос или выключите фильтр «Без автора».' : 'Загрузите видео, чтобы заполнить название, автора и теги.'}</p></section>}
+      {[
+        { key: 'pinned', title: 'Закреплённые', reels: pinned },
+        { key: 'others', title: 'Остальные видео', reels: others },
+      ].map(group => group.reels.length > 0 && <section key={group.key} className="catalog-section" aria-labelledby={group.key}>
+        <h2 id={group.key}>{group.key === 'others' && !pinned.length ? 'Видео' : group.title} · {group.reels.length}</h2>
+        <div className="catalog">
+          {group.reels.map(reel => <ReelCard key={reel.id} reel={reel} media={mediaById.get(reel.id)} options={draft.options} disabled={locked} deleteDisabledReason={deleteDisabledReason} deleting={deletingId === reel.id} onDelete={() => void deleteVideo(reel.id)} update={patch => updateReel(reel.id, patch)} addOption={(kind, value) => addOption(kind, value, reel.id)} />)}
+        </div>
+      </section>)}
+      {!visible.length && <section className="no-reels"><h2>{draft.reels.length ? 'Работы не найдены' : 'Добавьте первую работу'}</h2><p className="muted">{draft.reels.length ? 'Измените запрос или выключите фильтр «Без автора».' : 'Загрузите видео, чтобы указать автора, типы, сложность и теги.'}</p></section>}
     </main>
   </div>;
 }

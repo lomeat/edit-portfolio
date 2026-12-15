@@ -1,5 +1,5 @@
 {
-  "revision": 542,
+  "revision": 543,
   "options": {
     "authors": [
       "Оскар",
@@ -54,7 +54,9 @@
       ],
       "descriptionMarkdown": "Ролик о том, как детали отделки меняют ощущение от комнаты. Монтаж ведёт от общего вида к конкретным решениям, чтобы зритель успевал рассмотреть каждое из них.\n\n- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.\n- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.\n- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.\n- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.\n- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.\n- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.\n- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.\n- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.\n- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.",
       "src": "/videos/web/design-move.mp4",
-      "author": "Оскар"
+      "author": "Оскар",
+      "addedAt": "2026-11-17T07:14:21.343Z",
+      "pinned": true
     },
     {
       "id": "monorail",
@@ -72,7 +74,8 @@
       ],
       "descriptionMarkdown": "Городская зарисовка о поездке на монорельсе. Станция, поезд и улицы за окном складываются в короткий маршрут, а крупные планы дают время рассмотреть детали.\n\n- **Отбор кадров.** Разобрал исходники и выбрал планы, в которых лучше всего читаются действие и детали.\n- **Драматургия.** Выстроил последовательность от первого интересного кадра до финальной мысли и оставил паузу перед главным акцентом.\n- **Монтаж речи.** Убрал повторы и лишние паузы, сохранил естественные акценты и интонацию голоса.\n- **Перебивки.** Разместил дополнительные планы под реплики и оставил время, чтобы зритель успевал рассмотреть важное.\n- **Цветокоррекция.** Выровнял баланс белого и контраст между кадрами, чтобы соседние планы смотрелись цельно.\n- **Моушн-дизайн.** Добавил анимацию заголовков и графические акценты в местах, где нужно направить взгляд.\n- **Субтитры.** Разбил речь по смыслу, синхронизировал текст с фразами и проверил читаемость на разных фонах.\n- **Саунд-дизайн.** Собрал музыкальную подложку, расставил звуковые акценты и свёл их с голосом.\n- **Финальная проверка.** Просмотрел вертикальную версию целиком и проверил кадрирование, титры и стыки перед экспортом.",
       "src": "/videos/web/monorail.mp4",
-      "author": "Вероника"
+      "author": "Вероника",
+      "addedAt": "2026-11-17T07:14:42.366Z"
     },
     {
       "id": "points-10",
@@ -89,7 +92,8 @@
         "цветокор"
       ],
       "src": "/videos/web/points-10.mp4",
-      "author": "роберт"
+      "author": "роберт",
+      "addedAt": "2026-11-17T07:14:50.500Z"
     },
     {
       "id": "points-7",
@@ -106,7 +110,8 @@
         "цветокор"
       ],
       "src": "/videos/web/points-7.mp4",
-      "author": "роберт"
+      "author": "роберт",
+      "addedAt": "2026-11-17T07:14:54.867Z"
     },
     {
       "title": "Типы турбулентности (неполный)",
@@ -124,7 +129,8 @@
       "id": "video-620c6b5b4a1a",
       "src": "/videos/web/video-620c6b5b4a1a.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:42:28.383Z"
     },
     {
       "title": "Стопа в завале",
@@ -141,7 +147,8 @@
       "id": "video-fcaf0d8aecd0",
       "src": "/videos/web/video-fcaf0d8aecd0.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:43:01.556Z"
     },
     {
       "title": "Чистящие средства",
@@ -157,7 +164,8 @@
       "id": "video-fcf0afb3cdd9",
       "src": "/videos/web/video-fcf0afb3cdd9.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:43:19.978Z"
     },
     {
       "title": "ИИ против реального 3D",
@@ -174,7 +182,8 @@
       "id": "video-e12591058861",
       "src": "/videos/web/video-e12591058861.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:43:26.676Z"
     },
     {
       "title": "Пилатес для беременных",
@@ -189,7 +198,8 @@
       "id": "video-87146d2e0f0b",
       "src": "/videos/web/video-87146d2e0f0b.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:43:33.532Z"
     },
     {
       "title": "Какая ИИ лучше?",
@@ -208,7 +218,8 @@
       "id": "video-c579ecb190d8",
       "src": "/videos/web/video-c579ecb190d8.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:43:46.387Z"
     },
     {
       "title": "Google Disco",
@@ -228,7 +239,8 @@
       "id": "video-1ed96c090c14",
       "src": "/videos/web/video-1ed96c090c14.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:43:51.791Z"
     },
     {
       "title": "Google Stitch",
@@ -248,7 +260,8 @@
       "id": "video-0c98c4d7e578",
       "src": "/videos/web/video-0c98c4d7e578.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:05.528Z"
     },
     {
       "title": "ReplIt",
@@ -268,7 +281,8 @@
       "id": "video-7da9326cc938",
       "src": "/videos/web/video-7da9326cc938.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:17.207Z"
     },
     {
       "title": "Agent Opus",
@@ -288,7 +302,8 @@
       "id": "video-a4c3aff3ebd4",
       "src": "/videos/web/video-a4c3aff3ebd4.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:24.247Z"
     },
     {
       "title": "Vidrush",
@@ -308,7 +323,8 @@
       "id": "video-71275a027e7f",
       "src": "/videos/web/video-71275a027e7f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:33.907Z"
     },
     {
       "title": "Claude Code Skills",
@@ -328,7 +344,8 @@
       "id": "video-40d0168bb94c",
       "src": "/videos/web/video-40d0168bb94c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:40.495Z"
     },
     {
       "title": "3D sites",
@@ -348,7 +365,8 @@
       "id": "video-28abf1856389",
       "src": "/videos/web/video-28abf1856389.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:44:47.314Z"
     },
     {
       "title": "Сравнение ИИ",
@@ -368,7 +386,8 @@
       "id": "video-ff81e41e0f9a",
       "src": "/videos/web/video-ff81e41e0f9a.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:44:55.379Z"
     },
     {
       "title": "1X",
@@ -388,7 +407,8 @@
       "id": "video-76bb75cf133c",
       "src": "/videos/web/video-76bb75cf133c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T11:51:09.568Z"
     },
     {
       "title": "Macrohard",
@@ -408,7 +428,8 @@
       "id": "video-371d530a0a92",
       "src": "/videos/web/video-371d530a0a92.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T11:51:35.686Z"
     },
     {
       "title": "Google Privacy",
@@ -428,7 +449,8 @@
       "id": "video-9a0e129dd02c",
       "src": "/videos/web/video-9a0e129dd02c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:45:57.531Z"
     },
     {
       "title": "Mixboard",
@@ -448,7 +470,9 @@
       "id": "video-5e81411bf470",
       "src": "/videos/web/video-5e81411bf470.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:46:09.237Z",
+      "pinned": true
     },
     {
       "title": "Армянка",
@@ -465,7 +489,8 @@
       "id": "video-bf47e895af21",
       "src": "/videos/web/video-bf47e895af21.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:46:17.821Z"
     },
     {
       "title": "Бизнес под ключ",
@@ -480,7 +505,8 @@
       "id": "video-130dc8783924",
       "src": "/videos/web/video-130dc8783924.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:46:36.011Z"
     },
     {
       "title": "Ине",
@@ -498,7 +524,8 @@
       "id": "video-83cb1a65d82e",
       "src": "/videos/web/video-83cb1a65d82e.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:46:46.977Z"
     },
     {
       "title": "Рафт в Японии",
@@ -516,7 +543,8 @@
       "id": "video-41e69980e52f",
       "src": "/videos/web/video-41e69980e52f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:46:57.723Z"
     },
     {
       "title": "Карта Суйка",
@@ -534,7 +562,8 @@
       "id": "video-b83784af870c",
       "src": "/videos/web/video-b83784af870c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:47:11.100Z"
     },
     {
       "title": "Apple Store в Японии",
@@ -552,7 +581,8 @@
       "id": "video-9c0d086a3223",
       "src": "/videos/web/video-9c0d086a3223.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:47:20.727Z"
     },
     {
       "title": "Вопрос-ответ",
@@ -571,7 +601,8 @@
       "id": "video-af4f163feebf",
       "src": "/videos/web/video-af4f163feebf.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:47:30.579Z"
     },
     {
       "title": "Выбор цвета",
@@ -590,7 +621,8 @@
       "id": "video-b8d99445c7a5",
       "src": "/videos/web/video-b8d99445c7a5.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:47:47.110Z"
     },
     {
       "title": "Законы ремонта (6 часов)",
@@ -608,7 +640,8 @@
       "id": "video-4c3bb8e6db1c",
       "src": "/videos/web/video-4c3bb8e6db1c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:47:53.178Z"
     },
     {
       "title": "Застрощик-кидала",
@@ -626,7 +659,8 @@
       "id": "video-726dc825f8b8",
       "src": "/videos/web/video-726dc825f8b8.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:04.636Z"
     },
     {
       "title": "Плинтус",
@@ -644,7 +678,8 @@
       "id": "video-5505be4ed721",
       "src": "/videos/web/video-5505be4ed721.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:16.182Z"
     },
     {
       "title": "Сифон",
@@ -663,7 +698,8 @@
       "id": "video-a3b266b0a338",
       "src": "/videos/web/video-a3b266b0a338.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:23.537Z"
     },
     {
       "title": "Типы домов",
@@ -682,7 +718,8 @@
       "id": "video-fc47a12329c7",
       "src": "/videos/web/video-fc47a12329c7.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:31.240Z"
     },
     {
       "title": "Шкаф-купе",
@@ -701,7 +738,8 @@
       "id": "video-6622da68cb84",
       "src": "/videos/web/video-6622da68cb84.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:48.331Z"
     },
     {
       "title": "ЖК Левел",
@@ -718,7 +756,8 @@
       "id": "video-aa3255871c7d",
       "src": "/videos/web/video-aa3255871c7d.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:48:52.853Z"
     },
     {
       "title": "1 или 2 этажа",
@@ -737,7 +776,8 @@
       "id": "video-a713472f8627",
       "src": "/videos/web/video-a713472f8627.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:09.398Z"
     },
     {
       "title": "Говно",
@@ -756,7 +796,8 @@
       "id": "video-f87d3eea7dec",
       "src": "/videos/web/video-f87d3eea7dec.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:17.101Z"
     },
     {
       "title": "Ненужные вещи",
@@ -775,7 +816,8 @@
       "id": "video-1a0377bbea46",
       "src": "/videos/web/video-1a0377bbea46.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:21.409Z"
     },
     {
       "title": "Опасный материал",
@@ -794,7 +836,8 @@
       "id": "video-c36bc2cd2f9c",
       "src": "/videos/web/video-c36bc2cd2f9c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:33.576Z"
     },
     {
       "title": "Продать квартиру",
@@ -813,7 +856,8 @@
       "id": "video-57690a3dcc7c",
       "src": "/videos/web/video-57690a3dcc7c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:43.065Z"
     },
     {
       "title": "Минимализм",
@@ -830,7 +874,8 @@
       "id": "video-7fbfd51e536a",
       "src": "/videos/web/video-7fbfd51e536a.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:49:55.408Z"
     },
     {
       "title": "Плохо-хорошо 1",
@@ -846,7 +891,8 @@
       "id": "video-89a0b9649f2e",
       "src": "/videos/web/video-89a0b9649f2e.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:49:59.700Z"
     },
     {
       "title": "Плохо-хорошо 2",
@@ -862,7 +908,8 @@
       "id": "video-a63e0cfda720",
       "src": "/videos/web/video-a63e0cfda720.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:50:00.942Z"
     },
     {
       "title": "Покупка дома",
@@ -881,7 +928,8 @@
       "id": "video-7ab72040513d",
       "src": "/videos/web/video-7ab72040513d.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:50:02.937Z"
     },
     {
       "title": "Ремонт мужчин",
@@ -900,7 +948,8 @@
       "id": "video-695688344499",
       "src": "/videos/web/video-695688344499.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:50:05.099Z"
     },
     {
       "title": "Упражнения для fouette",
@@ -918,7 +967,8 @@
       "id": "video-f5f9e06c4169",
       "src": "/videos/web/video-f5f9e06c4169.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:50:07.939Z"
     },
     {
       "title": "План квартиры (неполный)",
@@ -935,7 +985,8 @@
       "id": "video-36e24124b62e",
       "src": "/videos/web/video-36e24124b62e.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:50:20.613Z"
     },
     {
       "title": "Почему ребенок падает в fouette?",
@@ -953,7 +1004,8 @@
       "id": "video-41d2f538e9b7",
       "src": "/videos/web/video-41d2f538e9b7.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:50:23.904Z"
     },
     {
       "title": "85 лет",
@@ -972,7 +1024,8 @@
       "id": "video-a599a72515b6",
       "src": "/videos/web/video-a599a72515b6.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:50:49.572Z"
     },
     {
       "title": "Тико",
@@ -991,7 +1044,8 @@
       "id": "video-838d60f8bbcf",
       "src": "/videos/web/video-838d60f8bbcf.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T11:52:02.465Z"
     },
     {
       "title": "Рилс 11",
@@ -1008,7 +1062,8 @@
       "id": "video-7d3074924209",
       "src": "/videos/web/video-7d3074924209.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:51:50.360Z"
     },
     {
       "title": "Рилс 3",
@@ -1025,7 +1080,8 @@
       "id": "video-2472739e516b",
       "src": "/videos/web/video-2472739e516b.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:51:55.956Z"
     },
     {
       "title": "Рилс 5",
@@ -1042,7 +1098,8 @@
       "id": "video-1949e857af6f",
       "src": "/videos/web/video-1949e857af6f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:52:01.040Z"
     },
     {
       "title": "Рилс 8",
@@ -1059,7 +1116,8 @@
       "id": "video-888c1da890f9",
       "src": "/videos/web/video-888c1da890f9.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:52:08.419Z"
     },
     {
       "title": "Рилс 9",
@@ -1076,7 +1134,8 @@
       "id": "video-e182c6a4694b",
       "src": "/videos/web/video-e182c6a4694b.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:52:15.137Z"
     },
     {
       "title": "Ребенок",
@@ -1094,7 +1153,8 @@
       "id": "video-36f3b5ddc6eb",
       "src": "/videos/web/video-36f3b5ddc6eb.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:52:21.268Z"
     },
     {
       "title": "Больше страхи",
@@ -1112,7 +1172,8 @@
       "id": "video-035ea8cc4841",
       "src": "/videos/web/video-035ea8cc4841.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:52:27.986Z"
     },
     {
       "title": "Быстрая перезагрузка",
@@ -1130,7 +1191,8 @@
       "id": "video-e3a7f2d69c4e",
       "src": "/videos/web/video-e3a7f2d69c4e.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:52:34.909Z"
     },
     {
       "title": "Чувства",
@@ -1148,7 +1210,8 @@
       "id": "video-744b30c5ac3f",
       "src": "/videos/web/video-744b30c5ac3f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:52:41.561Z"
     },
     {
       "title": "100 отказов",
@@ -1166,7 +1229,8 @@
       "id": "video-49048e312975",
       "src": "/videos/web/video-49048e312975.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:52:45.835Z"
     },
     {
       "title": "GPT Image 2.0",
@@ -1186,7 +1250,8 @@
       "id": "video-0ad7e9be195f",
       "src": "/videos/web/video-0ad7e9be195f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:52:49.893Z"
     },
     {
       "title": "Pomelli",
@@ -1206,7 +1271,8 @@
       "id": "video-c69085bdf925",
       "src": "/videos/web/video-c69085bdf925.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "сложный"
+      "difficulty": "сложный",
+      "addedAt": "2026-12-11T04:52:57.186Z"
     },
     {
       "title": "Robert freshpizzawheels",
@@ -1224,7 +1290,8 @@
       "id": "video-1e94118f028a",
       "src": "/videos/web/video-1e94118f028a.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T11:52:44.533Z"
     },
     {
       "title": "Scarface",
@@ -1242,7 +1309,8 @@
       "id": "video-6a0c3497360c",
       "src": "/videos/web/video-6a0c3497360c.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:53:35.626Z"
     },
     {
       "title": "Сингапур",
@@ -1260,7 +1328,8 @@
       "id": "video-d376c349cbba",
       "src": "/videos/web/video-d376c349cbba.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:53:44.120Z"
     },
     {
       "title": "Обменник в Японии",
@@ -1278,7 +1347,8 @@
       "id": "video-54c528fb2d0f",
       "src": "/videos/web/video-54c528fb2d0f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:53:51.424Z"
     },
     {
       "title": "Покупка квартиры",
@@ -1297,7 +1367,8 @@
       "id": "video-a3bb802222dd",
       "src": "/videos/web/video-a3bb802222dd.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:53:58.815Z"
     },
     {
       "title": "Телевизор",
@@ -1316,7 +1387,8 @@
       "id": "video-935506cdf307",
       "src": "/videos/web/video-935506cdf307.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:54:17.869Z"
     },
     {
       "title": "Бабушкин ремонт",
@@ -1335,7 +1407,8 @@
       "id": "video-5afbd7584291",
       "src": "/videos/web/video-5afbd7584291.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:54:23.539Z"
     },
     {
       "title": "Realestate 2",
@@ -1352,7 +1425,8 @@
       "id": "video-2348b04b30a4",
       "src": "/videos/web/video-2348b04b30a4.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:54:30.168Z"
     },
     {
       "title": "Realestate 10",
@@ -1369,7 +1443,8 @@
       "id": "video-ca0dbf89e541",
       "src": "/videos/web/video-ca0dbf89e541.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:54:37.937Z"
     },
     {
       "title": "Realestate 11",
@@ -1386,7 +1461,8 @@
       "id": "video-938ecf9b9a8d",
       "src": "/videos/web/video-938ecf9b9a8d.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:54:41.498Z"
     },
     {
       "title": "Realestate 6",
@@ -1403,7 +1479,8 @@
       "id": "video-aab4af7b5de0",
       "src": "/videos/web/video-aab4af7b5de0.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:54:52.168Z"
     },
     {
       "title": "Realestate 9",
@@ -1420,7 +1497,8 @@
       "id": "video-224496a59990",
       "src": "/videos/web/video-224496a59990.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T04:54:58.994Z"
     },
     {
       "title": "Плинтус",
@@ -1439,7 +1517,8 @@
       "id": "video-43d8623bd995",
       "src": "/videos/web/video-43d8623bd995.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:55:06.274Z"
     },
     {
       "title": "Потоп",
@@ -1458,7 +1537,8 @@
       "id": "video-9adc73893630",
       "src": "/videos/web/video-9adc73893630.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:55:15.670Z"
     },
     {
       "title": "Ошибка планирования",
@@ -1478,7 +1558,8 @@
       "id": "video-0ce5964f1714",
       "src": "/videos/web/video-0ce5964f1714.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:55:24.786Z"
     },
     {
       "title": "Хогвартс в Японии",
@@ -1496,7 +1577,9 @@
       "id": "video-d1c6570e8a2f",
       "src": "/videos/web/video-d1c6570e8a2f.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:55:29.965Z",
+      "pinned": true
     },
     {
       "title": "Второй день из гта",
@@ -1513,7 +1596,8 @@
       "id": "video-a3883a3f307d",
       "src": "/videos/web/video-a3883a3f307d.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T11:53:16.902Z"
     },
     {
       "title": "Один день из гта",
@@ -1530,7 +1614,8 @@
       "id": "video-f7cdd1a1fd17",
       "src": "/videos/web/video-f7cdd1a1fd17.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "простой"
+      "difficulty": "простой",
+      "addedAt": "2026-12-11T11:53:43.708Z"
     },
     {
       "title": "Click'n'Tile",
@@ -1549,7 +1634,8 @@
       "id": "video-63785320e9d7",
       "src": "/videos/web/video-63785320e9d7.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:56:39.327Z"
     },
     {
       "title": "Удаление тату",
@@ -1568,7 +1654,8 @@
       "id": "video-4f718dd46320",
       "src": "/videos/web/video-4f718dd46320.mp4",
       "descriptionMarkdown": "",
-      "difficulty": "средний"
+      "difficulty": "средний",
+      "addedAt": "2026-12-11T04:56:44.051Z"
     }
   ]
 }

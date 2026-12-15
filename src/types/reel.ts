@@ -1,5 +1,7 @@
 export type Reel = {
   id: string;
+  pinned?: boolean;
+  addedAt?: string;
   src: string;
   title: string;
   author?: string;

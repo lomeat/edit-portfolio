@@ -3,8 +3,8 @@ function signature(value) {
     ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
 }
 const same = (left, right) => signature(left) === signature(right);
-const metadata = ({ id, src, ...fields }) => fields;
-const withServerPaths = (local, server) => ({ ...local, id: server.id, ...('src' in server ? { src: server.src } : {}) });
+const metadata = ({ id, src, addedAt, ...fields }) => fields;
+const withServerPaths = (local, server) => ({ ...local, id: server.id, ...('addedAt' in server ? { addedAt: server.addedAt } : {}), ...('src' in server ? { src: server.src } : {}) });
 
 // A delayed response may normalize the snapshot, but must never replace edits
 // made since that snapshot was sent.
@@ -51,7 +51,7 @@ export function reconcileCatalog(base, current, server) {
   return { canRebase, base: canRebase ? server : base, draft };
 }
 
-const editableReelFields = ['title', 'author', 'categories', 'tags', 'difficulty', 'descriptionMarkdown'];
+const editableReelFields = ['title', 'pinned', 'author', 'categories', 'tags', 'difficulty', 'descriptionMarkdown'];
 
 // Compare each editable field against the common base. Arrays stay atomic:
 // combining labels by union could silently undo a deliberate rename/removal.

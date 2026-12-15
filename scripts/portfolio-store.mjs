@@ -28,12 +28,16 @@ function editedReel(input, existing) {
   if (input.src !== undefined && input.src !== existing.src) throw new AdminError(400, 'Путь к видео нельзя изменить');
   const title = text(input.title, 'Название');
   if (!title) throw new AdminError(400, 'Название ролика не может быть пустым');
+  if (input.pinned !== undefined && typeof input.pinned !== 'boolean') {
+    throw new AdminError(400, 'Некорректное закрепление');
+  }
   const difficulty = input.difficulty || undefined;
   if (difficulty && !['сложный', 'средний', 'простой'].includes(difficulty)) {
     throw new AdminError(400, 'Некорректная сложность');
   }
   return {
     ...existing,
+    ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),
     title,
     author: text(input.author ?? '', 'Автор'),
     categories: values(input.categories, 'Категории'),
@@ -84,6 +88,7 @@ export function createPortfolioStore(root) {
       portfolio.reels.push({
         ...suggested,
         id: source.id,
+        addedAt: new Date().toISOString(),
         src: webSourceUrl(source.output),
         descriptionMarkdown: '',
         author: suggested.author ?? '',

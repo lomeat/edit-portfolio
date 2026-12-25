@@ -1,5 +1,5 @@
 {
-  "revision": 543,
+  "revision": 561,
   "options": {
     "authors": [
       "Оскар",
@@ -9,7 +9,8 @@
       "Анна",
       "Разное",
       "Роки",
-      "мышб"
+      "мышб",
+      "оскар ремонт 3"
     ],
     "categories": [
       "ремонт",
@@ -1656,6 +1657,44 @@
       "descriptionMarkdown": "",
       "difficulty": "средний",
       "addedAt": "2026-12-11T04:56:44.051Z"
+    },
+    {
+      "title": "Мацумото цвет 2",
+      "author": "Вероника",
+      "categories": [
+        "влог",
+        "путешествия"
+      ],
+      "tags": [
+        "озвучка",
+        "цветокор",
+        "субтитры"
+      ],
+      "id": "video-19d93a3e56d6",
+      "src": "/videos/web/%D0%B2%D0%B5%D1%80%D0%BE%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%BC%D0%B0%D1%86%D1%83%D0%BC%D0%BE%D1%82%D0%BE%20%D1%86%D0%B2%D0%B5%D1%82%202.mp4",
+      "descriptionMarkdown": "",
+      "difficulty": "средний",
+      "addedAt": "2026-12-15T11:10:16.075Z"
+    },
+    {
+      "title": "Сушилка",
+      "author": "Оскар",
+      "categories": [
+        "ремонт",
+        "эксперт"
+      ],
+      "tags": [
+        "нарезка",
+        "моушн",
+        "звук",
+        "субтитры",
+        "цветокор"
+      ],
+      "id": "video-070572ba5f96",
+      "src": "/videos/web/%D0%BE%D1%81%D0%BA%D0%B0%D1%80%20%D1%80%D0%B5%D0%BC%D0%BE%D0%BD%D1%82%203%20-%20%D1%81%D1%83%D1%88%D0%B8%D0%BB%D0%BA%D0%B0.mp4",
+      "descriptionMarkdown": "",
+      "difficulty": "средний",
+      "addedAt": "2026-12-15T11:10:26.179Z"
     }
   ]
 }

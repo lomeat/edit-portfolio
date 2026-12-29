@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { audioDebugEnabled, audioTrace } from './audioDebug';
+import { createPlaybackStart } from './playbackStart';
 import { createFeedAudio } from './feedAudio';
 
 const VIDEO_FAILED = 'Не удалось загрузить видео. Листай дальше';
@@ -19,14 +20,24 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
   const alive = useRef(true);
   const playVersion = useRef(0);
   const [audio] = useState(createFeedAudio);
+  const [start] = useState(createPlaybackStart);
   const activeMedia = useRef(initialMedia);
   const audioWindow = useRef<readonly string[]>([]);
   const reading = useRef(false);
   const resumeAfterReading = useRef(false);
 
   const syncAudio = useCallback((video: HTMLVideoElement) => {
-    if (!reading.current && !document.hidden && activeMedia.current) void audio.sync(activeMedia.current, video);
-  }, [audio]);
+    if (start.isMoving(video) && !reading.current && !document.hidden && activeMedia.current) void audio.sync(activeMedia.current, video);
+  }, [audio, start]);
+
+  const watchStart = useCallback((video: HTMLVideoElement, timeUpdate = false) => {
+    start.watch(video, () => {
+      if (audioDebugEnabled) audioTrace('frame', `slot=${activeSlot.current} t=${video.currentTime.toFixed(3)}`);
+      setLoading(false);
+      setPrepareNeighbors(true);
+      syncAudio(video);
+    }, timeUpdate);
+  }, [start, syncAudio]);
 
   const prepareAudio = useCallback((sources: readonly string[]) => {
     audioWindow.current = sources;
@@ -39,31 +50,16 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     });
   }, []);
 
-  const prepare = useCallback((slot: number, source: string, rewind = false) => {
+  const prepare = useCallback((slot: number) => {
     const video = videos.current[slot];
     if (!video) return;
-
-    if (!video.hasAttribute('src')) {
-      // Attach the React source before calling play, so React cannot reload it afterward.
-      flushSync(() => setPrepareNeighbors(true));
-    }
-
-    if (video.getAttribute('src') !== source) {
-      video.preload = 'auto';
-      video.src = source;
-      return;
-    }
-
-    if (video.preload !== 'auto') {
-      video.preload = 'auto';
-      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && video.paused && video.currentTime === 0 && !video.error) {
-        video.load();
-      }
-    }
-    if (rewind && video.currentTime !== 0) video.currentTime = 0;
+    if (!video.hasAttribute('src')) flushSync(() => setPrepareNeighbors(true));
+    // React owns src. Explicit load() discards the browser's pending range request.
+    if (video.preload !== 'auto') video.preload = 'auto';
+    if (video.currentTime !== 0) video.currentTime = 0;
   }, []);
 
-  const activate = useCallback((slot: number, source: string, restart: boolean, media?: string) => {
+  const activate = useCallback((slot: number, source: string, media?: string) => {
     const version = ++playVersion.current;
     audio.stop();
     if (media) activeMedia.current = media;
@@ -73,7 +69,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     if (audioDebugEnabled && video) audioTrace('activate', `slot=${slot} ${mutedRef.current ? 'muted' : 'separate-sound'} ${source.startsWith('blob:') ? 'cache' : 'network'} ready=${video.readyState} seek=${video.seeking}`);
     pauseExcept(slot);
     if (!video || !alive.current) return;
-    prepare(slot, source, restart);
+    start.reset(video);
     video.muted = true;
     setNotice('');
     setLoading(false);
@@ -85,13 +81,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       return;
     }
 
-    setLoading(video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA);
-    if (audioDebugEnabled && 'requestVideoFrameCallback' in video) {
-      const callback = video.requestVideoFrameCallback(() => {
-        if (playVersion.current === version) audioTrace('frame', `slot=${slot}`);
-      });
-      window.setTimeout(() => video.cancelVideoFrameCallback(callback), 1500);
-    }
+    setLoading(video.seeking || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
     const started = audioDebugEnabled ? performance.now() : 0;
     const request = video.play();
     if (audioDebugEnabled) audioTrace('play-call', `${Math.round(performance.now() - started)}ms`);
@@ -100,20 +90,22 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       if (!alive.current || videos.current[slot] !== video || activeSlot.current !== slot || reading.current || document.hidden) {
         video.pause();
       } else if (version === playVersion.current) {
-        syncAudio(video);
+        watchStart(video);
       }
     }).catch((error: DOMException) => {
       if (!alive.current || version !== playVersion.current || error.name === 'AbortError') return;
       audioTrace('play-error', error.name);
       setLoading(false);
+      start.reset();
+      audio.stop();
       setNotice(video.error ? VIDEO_FAILED : PLAY_BLOCKED);
     });
-  }, [audio, pauseExcept, prepare, syncAudio]);
+  }, [audio, pauseExcept, start, watchStart]);
 
   const resumeActive = useCallback(() => {
     const source = activeSource.current;
     if (reading.current || document.hidden || !source) return;
-    activate(activeSlot.current, source, false);
+    activate(activeSlot.current, source);
     if (!mutedRef.current) {
       void audio.enable(true).then(() => {
         const active = videos.current[activeSlot.current];
@@ -124,11 +116,12 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
 
   useEffect(() => {
     alive.current = true;
-    if (initialSource) activate(0, initialSource, false);
+    if (initialSource) activate(0, initialSource);
 
     const onVisibilityChange = () => {
       if (document.hidden) {
         ++playVersion.current;
+        start.reset();
         audio.stop();
         pauseExcept();
       } else if (reading.current) {
@@ -142,11 +135,12 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     return () => {
       alive.current = false;
       ++playVersion.current;
+      start.reset();
       audio.stop();
       pauseExcept();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [activate, audio, initialSource, pauseExcept, resumeActive]);
+  }, [activate, audio, initialSource, pauseExcept, resumeActive, start]);
 
   const toggleSound = useCallback(() => {
     const slot = activeSlot.current;
@@ -169,7 +163,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       audioTrace('audio-context-error', error.name);
       setNotice('Не удалось включить звук. Нажми ещё раз');
     });
-    if (video?.paused) activate(slot, source, false);
+    if (video?.paused) activate(slot, source);
     else setNotice('');
   }, [activate, audio, syncAudio]);
 
@@ -179,13 +173,14 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     if (open) {
       resumeAfterReading.current = videos.current[activeSlot.current]?.paused === false;
       ++playVersion.current;
+      start.reset();
       audio.stop();
       pauseExcept();
     } else if (resumeAfterReading.current) {
       resumeAfterReading.current = false;
       resumeActive();
     }
-  }, [audio, pauseExcept, resumeActive]);
+  }, [audio, pauseExcept, resumeActive, start]);
 
   const videoEvents = (slot: number) => {
     const isActive = ({ currentTarget }: SyntheticEvent<HTMLVideoElement>) => (
@@ -193,32 +188,43 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     );
     return {
       onLoadedData(event: SyntheticEvent<HTMLVideoElement>) {
-        if (!isActive(event)) return;
-        setLoading(false);
-        setPrepareNeighbors(true);
+        if (isActive(event)) setPrepareNeighbors(true);
       },
       onWaiting(event: SyntheticEvent<HTMLVideoElement>) {
-        if (isActive(event) && !event.currentTarget.paused && !document.hidden) {
-          if (audioDebugEnabled) audioTrace('waiting', `ready=${event.currentTarget.readyState}`);
-          audio.stop();
+        const video = event.currentTarget;
+        if (isActive(event) && !video.paused && video.readyState < 3 && !document.hidden) {
+          if (audioDebugEnabled) audioTrace('waiting', `ready=${video.readyState}`);
+          start.reset(video);
+          audio.buffering();
           setLoading(true);
         }
       },
       onPlaying(event: SyntheticEvent<HTMLVideoElement>) {
-        if (isActive(event)) {
-          setLoading(false);
-          syncAudio(event.currentTarget);
-        }
+        if (isActive(event)) watchStart(event.currentTarget);
       },
       onTimeUpdate(event: SyntheticEvent<HTMLVideoElement>) {
-        if (isActive(event)) syncAudio(event.currentTarget);
+        if (!isActive(event)) return;
+        const video = event.currentTarget;
+        if (start.isMoving(video)) syncAudio(video);
+        else watchStart(video, true);
       },
       onSeeking(event: SyntheticEvent<HTMLVideoElement>) {
-        if (isActive(event)) audio.stop();
+        if (!isActive(event) || !event.currentTarget.seeking) return;
+        start.reset(event.currentTarget);
+        audio.stop();
+      },
+      onSeeked(event: SyntheticEvent<HTMLVideoElement>) {
+        if (!isActive(event)) return;
+        const video = event.currentTarget;
+        if (!start.isMoving(video)) {
+          start.reset(video);
+          watchStart(video);
+        }
       },
       onError(event: SyntheticEvent<HTMLVideoElement>) {
         if (!isActive(event)) return;
         setLoading(false);
+        start.reset();
         audio.stop();
         setNotice(VIDEO_FAILED);
         setPrepareNeighbors(true);

@@ -11,33 +11,11 @@ const blobs = new Map<string, Blob>();
 const urls = new Map<string, string>();
 const downloading = new Map<string, AbortController>();
 const failed = new Set<string>();
-const listeners = new Set<() => void>();
+const lookups = new Map<string, Promise<Blob | undefined>>();
+const audioRequests = new Map<string, Promise<Blob>>();
 let database: IDBDatabase | undefined;
 let queue: readonly string[] = [];
-
-export async function restoreVideoCache() {
-  try {
-    database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('reels-portfolio', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'source' });
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('Video cache is blocked'));
-    });
-    const entries = await new Promise<Entry[]>((resolve, reject) => {
-      const request = database!.transaction(STORE).objectStore(STORE).getAll();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    for (const { source, version, blob } of entries) {
-      const current = version === videoVersions[source] ||
-        (version === source && Object.keys(videoVersions).some(video => audioPath(video) === source));
-      if (current && blob.size) blobs.set(source, blob);
-    }
-  } catch {
-    // Streaming is still available when browser storage is disabled.
-  }
-}
+let attached = new Set<string>();
 
 function networkUrl(source: string) {
   const version = videoVersions[source];
@@ -49,20 +27,77 @@ function audioPath(source: string) {
   return hash ? source.replace(/\.mp4$/i, `.${hash.slice(0, 12)}.m4a`) : undefined;
 }
 
-export async function readAudio(source: string) {
-  const path = audioPath(source);
-  if (!path) throw new Error('Missing audio track');
-  const stored = blobs.get(path);
-  if (stored) return stored.arrayBuffer();
+async function lookup(source: string, version: string) {
+  if (!database) return;
+  try {
+    const entry = await new Promise<Entry | undefined>((resolve, reject) => {
+      const request = database!.transaction(STORE).objectStore(STORE).get(source);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (entry?.version === version && entry.blob.size) return entry.blob;
+  } catch {
+    // Network playback remains available if IndexedDB is disabled.
+  }
+}
+
+function persist(entry: Entry) {
+  try { database?.transaction(STORE, 'readwrite').objectStore(STORE).put(entry); }
+  catch { /* A closed or full database must not interrupt playback. */ }
+}
+
+function restoreOne(source: string) {
+  const version = videoVersions[source];
+  if (!version) return;
+  let task = lookups.get(source);
+  if (!task) {
+    task = lookup(source, version);
+    lookups.set(source, task);
+    void task.then(blob => {
+      if (blob && lookups.get(source) === task) blobs.set(source, blob);
+    });
+  }
+  return task;
+}
+
+export async function restoreVideoCache(initialSources: readonly string[]) {
+  queue = [...new Set(initialSources)].slice(0, 4);
+  try {
+    database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('reels-portfolio', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'source' });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Video cache is blocked'));
+    });
+    // Start the neighboring lookups too, but only wait for the first video.
+    await queue.map(restoreOne)[0];
+  } catch {
+    // Streaming is still available when browser storage is disabled.
+  }
+}
+
+async function loadAudio(path: string) {
+  const stored = await lookup(path, path);
+  if (stored) return stored;
   const response = await fetch(path);
   if (!response.ok) throw new Error(`Audio HTTP ${response.status}`);
   const blob = await response.blob();
-  blobs.set(path, blob);
-  if (database) {
-    try { database.transaction(STORE, 'readwrite').objectStore(STORE).put({ source: path, version: path, blob }); }
-    catch { /* Playback is independent of persistent storage. */ }
+  persist({ source: path, version: path, blob });
+  return blob;
+}
+
+export async function readAudio(source: string) {
+  const path = audioPath(source);
+  if (!path) throw new Error('Missing audio track');
+  let task = audioRequests.get(path);
+  if (!task) {
+    task = loadAudio(path);
+    audioRequests.set(path, task);
+    const release = () => audioRequests.delete(path);
+    void task.then(release, release);
   }
-  return blob.arrayBuffer();
+  return (await task).arrayBuffer();
 }
 
 export function videoUrl(source: string) {
@@ -76,24 +111,37 @@ export function videoUrl(source: string) {
   return url;
 }
 
+function trimCache() {
+  for (const source of lookups.keys()) {
+    if (attached.has(source) || queue.includes(source)) continue;
+    lookups.delete(source);
+    blobs.delete(source);
+    failed.delete(source);
+    const url = urls.get(source);
+    if (url) URL.revokeObjectURL(url);
+    urls.delete(source);
+  }
+}
+
+// The prefetch window moves at the halfway point of a swipe, before React
+// commits the new slots. Never revoke a URL still in use during that gap.
+export function retainVideoUrls(sources: readonly string[]) {
+  attached = new Set(sources);
+  trimCache();
+}
+
 async function download(source: string, version: string) {
   const controller = new AbortController();
   downloading.set(source, controller);
   try {
-    const response = await fetch(networkUrl(source), { signal: controller.signal });
+    if (await restoreOne(source) || controller.signal.aborted) return;
+    const response = await fetch(networkUrl(source), { signal: controller.signal, priority: 'low' });
     if (response.status !== 200) throw new Error('Expected a complete video');
     const blob = await response.blob();
+    if (controller.signal.aborted) return;
     if (!blob.size || !blob.type.startsWith('video/')) throw new Error('Invalid video response');
     blobs.set(source, blob);
-    for (const listener of listeners) listener();
-    if (database) {
-      await new Promise<void>((resolve, reject) => {
-        const transaction = database!.transaction(STORE, 'readwrite');
-        transaction.oncomplete = () => resolve();
-        transaction.onabort = () => reject(transaction.error);
-        transaction.objectStore(STORE).put({ source, version, blob } satisfies Entry);
-      });
-    }
+    persist({ source, version, blob });
   } catch {
     if (!controller.signal.aborted) failed.add(source);
   } finally {
@@ -103,30 +151,25 @@ async function download(source: string, version: string) {
 }
 
 function fillQueue() {
-  for (const [index, source] of queue.entries()) {
+  for (const source of queue) {
+    if (downloading.size >= 2) break;
     const version = videoVersions[source];
     if (!version || blobs.has(source) || downloading.has(source) || failed.has(source)) continue;
-    if (downloading.size >= (index < 2 ? 3 : 2)) break;
     void download(source, version);
   }
 }
 
 export function cacheVideos(sources: readonly string[]) {
-  queue = sources;
-  failed.delete(sources[0]);
-  failed.delete(sources[1]);
-  const priority = sources.slice(0, 3);
-  const needed = sources.slice(0, 2).filter(source => !blobs.has(source) && !downloading.has(source)).length;
+  // The active video already streams through its video element. Reserve both
+  // background requests for the next two works before caching the current one.
+  const [current, ...neighbors] = [...new Set(sources)].slice(0, 4);
+  queue = current ? [...neighbors.slice(0, 2), current, ...neighbors.slice(2)] : [];
   for (const [source, controller] of downloading) {
-    if (downloading.size + needed <= 3) break;
-    if (priority.includes(source) || blobs.has(source)) continue;
+    if (queue.includes(source)) continue;
     downloading.delete(source);
     controller.abort();
   }
+  trimCache();
+  for (const source of queue) void restoreOne(source);
   fillQueue();
-}
-
-export function subscribeVideoCache(listener: () => void) {
-  listeners.add(listener);
-  return () => { listeners.delete(listener); };
 }

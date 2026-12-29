@@ -29,6 +29,12 @@ function directionOf(offset: number): Direction {
 function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks>) {
   let height = 0;
   let offset = 0;
+  // Update only the three stable layers, not an inherited property on the whole feed.
+  const slots = Array.from(element.querySelectorAll<HTMLElement>('.reel-slot'));
+  function translate(value: number) {
+    const transform = value ? `translate3d(0, ${-value}px, 0)` : '';
+    for (const slot of slots) slot.style.transform = transform;
+  }
   let drag: Drag | null = null;
   let startsWheelGesture = createWheelGesture();
   let animation = 0;
@@ -42,8 +48,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     const clamped = Math.max(-height, Math.min(height, next));
     if (clamped === offset) return;
     offset = clamped;
-    element.style.setProperty('--feed-offset', `${-offset}px`);
-    element.dataset.offsetActive = String(offset !== 0);
+    translate(offset);
     callbacks.current.onOffset(offset, height);
   }
 
@@ -54,8 +59,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     callbacks.current.onSettle(direction);
     destination = null;
     offset = 0;
-    element.style.removeProperty('--feed-offset');
-    element.dataset.offsetActive = 'false';
+    translate(0);
     element.dataset.moving = 'false';
   }
 
@@ -184,7 +188,6 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
   }
 
   const onVisibilityChange = () => { if (document.hidden) interrupt(); };
-  element.dataset.offsetActive = 'false';
   element.dataset.moving = 'false';
   // The target can leave a moving slot while the pointer stays in place.
   window.addEventListener('wheel', onWheel, { capture: true, passive: false });
@@ -203,8 +206,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     dispose() {
       cancelAnimationFrame(animation);
       if (drag?.target.hasPointerCapture(drag.id)) drag.target.releasePointerCapture(drag.id);
-      element.style.removeProperty('--feed-offset');
-      delete element.dataset.offsetActive;
+      translate(0);
       delete element.dataset.moving;
       window.removeEventListener('wheel', onWheel, true);
       element.removeEventListener('keydown', onKeydown);

@@ -1,11 +1,15 @@
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { App, initialSources } from './App';
 import { restoreVideoCache } from './features/feed/videoCache';
 import { mountAudioDebug } from './features/feed/audioDebug';
 import './styles.css';
 
 mountAudioDebug();
-void restoreVideoCache().then(() => createRoot(document.getElementById('root')!).render(<App />));
+// If storage is slow, let the first video stream rather than leaving a blank page.
+void Promise.race([
+  restoreVideoCache(initialSources),
+  new Promise(resolve => setTimeout(resolve, 180)),
+]).then(() => createRoot(document.getElementById('root')!).render(<App />));
 
 // Metadata saves refresh the portfolio without reloading the separate admin page.
 if (import.meta.hot) {

@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Reel } from '../../types/reel';
 import { hiddenPills } from './pillLayout.mjs';
 
 const SHOW_REEL_TITLES = false;
 
-function PillStrip({ className, label, children }: {
+function PillStrip({ className, label, children, active }: {
+  active: boolean;
   className: string;
   label: string;
   children: ReactNode;
@@ -13,6 +14,12 @@ function PillStrip({ className, label, children }: {
   const [remaining, setRemaining] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [closing, setClosing] = useState(false);
+  useLayoutEffect(() => {
+    if (!active) {
+      setClosing(false);
+      setExpanded(false);
+    }
+  }, [active]);
   const work = className === 'reel-tags__work';
 
   useLayoutEffect(() => {
@@ -48,7 +55,8 @@ function PillStrip({ className, label, children }: {
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);
     };
-  }, [children, expanded, closing]);
+  // The parent keys the component by reel ID. Role changes keep the same pills.
+  }, [expanded, closing]);
 
   const toggle = () => {
     setClosing(expanded && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -83,7 +91,8 @@ function PillStrip({ className, label, children }: {
   </div>;
 }
 
-export function ReelTags({ title, author, categories = [], tags = [], difficulty }: {
+export const ReelTags = memo(function ReelTags({ active, title, author, categories = [], tags = [], difficulty }: {
+  active: boolean;
   title: string;
   author?: string;
   categories?: readonly string[];
@@ -99,13 +108,13 @@ export function ReelTags({ title, author, categories = [], tags = [], difficulty
   return <div className="reel-tags">
     {hasHeading && <div className="reel-tags__heading">
       {showTitle && <span className="reel-tags__title">{title}</span>}
-      {categories.length > 0 && <PillStrip className="reel-tags__categories" label="Категории ролика">
+      {categories.length > 0 && <PillStrip active={active} className="reel-tags__categories" label="Категории ролика">
         {categories.map(category => <li key={category} className={normalizedAuthor && category.trim().toLocaleLowerCase('ru') === normalizedAuthor ? 'reel-tags__author' : undefined}>{category.charAt(0).toLocaleUpperCase('ru') + category.slice(1)}</li>)}
       </PillStrip>}
     </div>}
-    {hasWork && <PillStrip className="reel-tags__work" label="Сложность и выполненные работы">
+    {hasWork && <PillStrip active={active} className="reel-tags__work" label="Сложность и выполненные работы">
       {difficulty && <li className="reel-tags__difficulty" data-difficulty={difficulty}>{difficulty}</li>}
       {tags.map(tag => <li key={tag}>{tag.toLocaleLowerCase('ru')}</li>)}
     </PillStrip>}
   </div>;
-}
+});

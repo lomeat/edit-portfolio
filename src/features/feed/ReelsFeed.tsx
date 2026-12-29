@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reel } from '../../types/reel';
@@ -8,10 +8,15 @@ import { SoundIcon } from './SoundIcon';
 import { advance, slotRole, wrap } from './navigation.mjs';
 import { useFeedMotion } from './useFeedMotion';
 import { useFeedPlayback } from './useFeedPlayback';
-import { cacheVideos, subscribeVideoCache, videoUrl } from './videoCache';
+import { cacheVideos, retainVideoUrls, videoUrl } from './videoCache';
 import './feed.css';
 
 const avatarUrl = new URL('./lomeat-avatar.jpg', import.meta.url).href;
+
+export function mediaWindow(reels: readonly Reel[], index: number) {
+  if (!reels.length) return [];
+  return [...new Set([0, 1, 2, -1].map(delta => reels[wrap(index + delta, reels.length)].src))];
+}
 
 /** Three stable media elements rotate positions, without remounting the playing one. */
 export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
@@ -19,10 +24,9 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   const [soundPromptDismissed, setSoundPromptDismissed] = useState(false);
   const positionRef = useRef(position);
   const container = useRef<HTMLElement>(null);
-  const playedInGesture = useRef(new Set([position.centerSlot]));
-  const slotSources = useRef<{ source: string; url: string }[]>([]);
-  const initialUrl = useRef(reels[0] && videoUrl(reels[0].src));
-  const [, refreshCache] = useState(0);
+  const slotSources = useRef<{ source: string; url: string; attached: boolean }[]>([]);
+  const [initialUrl] = useState(() => reels[0] && videoUrl(reels[0].src));
+  const preparedInGesture = useRef(new Set<number>());
   const count = reels.length;
   const activeId = reels[position.index]?.id;
   useEffect(() => {
@@ -32,27 +36,32 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
   }, [activeId]);
 
   const { videos, activeSlot, muted, prepareNeighbors, notice, loading, prepare, activate, toggleSound, prepareAudio, videoEvents } =
-    useFeedPlayback(initialUrl.current, reels[0]?.src);
+    useFeedPlayback(initialUrl, reels[0]?.src);
 
   const prefetch = useCallback((index: number) => {
-    const [current, next, second, ...rest] = [...reels.slice(index), ...reels.slice(0, index)];
-    const previous = reels[wrap(index - 1, count)];
-    prepareAudio([...new Set([current, next, second, previous].filter(reel => reel !== undefined).map(reel => reel.src))]);
-    cacheVideos([next, second, current, ...rest].filter(reel => reel !== undefined).map(reel => reel.src));
-  }, [count, prepareAudio, reels]);
+    const sources = mediaWindow(reels, index);
+    prepareAudio(sources);
+    cacheVideos(sources);
+  }, [prepareAudio, reels]);
+
+  useLayoutEffect(() => {
+    retainVideoUrls(slotSources.current.map(slot => slot.source));
+  }, [position]);
 
   useEffect(() => {
-    const unsubscribe = subscribeVideoCache(() => refreshCache(revision => revision + 1));
-    prefetch(positionRef.current.index);
-    return unsubscribe;
-  }, [prefetch]);
+    // Let the first streaming request get a frame before competing with background fetches.
+    if (prepareNeighbors) prefetch(positionRef.current.index);
+  }, [prefetch, prepareNeighbors]);
 
   const onOffset = useCallback((offset: number, height: number) => {
     if (count < 2) return;
     const { index, centerSlot } = positionRef.current;
     const direction = Math.sign(offset);
     const neighborSlot = wrap(centerSlot + direction, 3);
-    if (direction) prepare(neighborSlot, slotSources.current[neighborSlot].url, !playedInGesture.current.has(neighborSlot));
+    if (direction && !preparedInGesture.current.has(neighborSlot)) {
+      prepare(neighborSlot);
+      preparedInGesture.current.add(neighborSlot);
+    }
 
     // At exactly half keep the current source, including while reversing direction.
     const distance = Math.abs(offset);
@@ -62,17 +71,14 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
     if (slot === activeSlot.current) return;
 
     const selected = wrap(index + (neighborDominates ? direction : 0), count);
-    activate(slot, slotSources.current[slot].url, !playedInGesture.current.has(slot), reels[selected].src);
-    playedInGesture.current.add(slot);
+    activate(slot, slotSources.current[slot].url, reels[selected].src);
     prefetch(selected);
   }, [activate, activeSlot, count, prepare, prefetch, reels]);
 
   const onSettle = useCallback((direction: -1 | 0 | 1) => {
+    preparedInGesture.current.clear();
     const current = positionRef.current;
-    if (direction === 0) {
-      playedInGesture.current = new Set([current.centerSlot]);
-      return;
-    }
+    if (direction === 0) return;
 
     const feed = container.current;
     if (feed && document.activeElement !== feed && feed.contains(document.activeElement)) {
@@ -80,7 +86,6 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
     }
     const next = advance(current.index, current.centerSlot, direction, count);
     positionRef.current = next;
-    playedInGesture.current = new Set([next.centerSlot]);
     // Update slot positions in the same frame that the motion hook clears its offset.
     flushSync(() => setPosition(next));
   }, [count]);
@@ -121,8 +126,9 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
         const reel = reels[index];
         const attached = role === 0 || prepareNeighbors;
         const previous = slotSources.current[slot];
-        if (previous?.source !== reel.src || (slot !== activeSlot.current && !playedInGesture.current.has(slot) && !isMoving())) {
-          slotSources.current[slot] = { source: reel.src, url: videoUrl(reel.src) };
+        // Keep the attached URL stable even if the cache finishes mid-playback.
+        if (previous?.source !== reel.src || (attached && !previous.attached)) {
+          slotSources.current[slot] = { source: reel.src, url: attached ? videoUrl(reel.src) : '', attached };
         }
         return (
           <section
@@ -182,7 +188,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                     </svg>}
                   </span>
                 </a>
-                <ReelTags key={reel.id + (role === 0 ? ":active" : ":neighbor")} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
+                <ReelTags key={reel.id} active={role === 0} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
               </div>
             </div>
           </section>
@@ -209,6 +215,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       </div>
       {notice ? <div className="notice" role="status">{notice}</div> : loading && (
         <div className="notice notice--loading" role="status" aria-label="МЫШБ @LOMEAT, видео загружается">
+          <span className="notice__spinner" aria-hidden="true" />
           МЫШБ<br />@LOMEAT
         </div>
       )}

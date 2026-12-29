@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import { createWheelGesture } from './wheel-gesture.mjs';
 
 type Direction = -1 | 0 | 1;
 type MotionCallbacks = {
@@ -20,7 +21,6 @@ type Drag = {
 };
 
 const DRAG_SLOP = 6;
-const WHEEL_QUIET = 140;
 
 function directionOf(offset: number): Direction {
   return Math.sign(offset) as Direction;
@@ -30,14 +30,12 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
   let height = 0;
   let offset = 0;
   let drag: Drag | null = null;
-  let wheel: { events: number; sampledAt: number; peakVelocity: number } | null = null;
-  let wheelLocked = false;
-  let wheelTimer: ReturnType<typeof setTimeout> | undefined;
+  let startsWheelGesture = createWheelGesture();
   let animation = 0;
   let destination: Direction | null = null;
   let suppressClick = false;
 
-  const isMoving = () => destination !== null || wheel !== null || drag?.axis === 'vertical';
+  const isMoving = () => destination !== null || drag?.axis === 'vertical';
   const measure = () => element.getBoundingClientRect().height;
 
   function draw(next: number) {
@@ -61,7 +59,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     element.dataset.moving = 'false';
   }
 
-  function settle(direction: Direction, velocity = 0) {
+  function settle(direction: Direction, velocity = 0, fromWheel = false) {
     const from = offset;
     const distance = direction * height - from;
     destination = direction;
@@ -72,8 +70,8 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     }
 
     const started = performance.now();
-    const duration = 108 + 152 * Math.abs(distance) / height;
-    const tangent = Math.max(0, Math.min(3, velocity * duration / distance));
+    const duration = fromWheel ? 190 : 108 + 152 * Math.abs(distance) / height;
+    const tangent = fromWheel ? 1.5 : Math.max(0, Math.min(3, velocity * duration / distance));
     const tick = (now: number) => {
       const progress = Math.max(0, Math.min(1, (now - started) / duration));
       if (progress === 1) {
@@ -155,64 +153,13 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     if (wasVertical) settle(0);
   }
 
-  function endWheel() {
-    wheelLocked = false;
-    if (!wheel) return;
-    const released = wheel;
-    wheel = null;
-    const distance = Math.abs(offset);
-    const singleStep = released.events === 1 && distance >= 40;
-    const flick = distance >= height * .14 && offset * released.peakVelocity > 0 && Math.abs(released.peakVelocity) > .75;
-    settle(distance > height / 2 || singleStep || flick ? directionOf(offset) : 0, released.peakVelocity);
-  }
-
   function onWheel(event: WheelEvent) {
     if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
     event.preventDefault();
-    if (drag) return;
-
-    // Some browsers report mouse detents in pixels, but retain the legacy tick count.
-    const ticks = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0;
-    const discreteStep = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || (ticks !== 0 && ticks % 120 === 0);
-    if (discreteStep && !wheel) {
-      if (destination !== null) return;
-      height = measure();
-      if (height) settle(directionOf(event.deltaY));
-      return;
-    }
-
-    if (destination !== null) wheelLocked = true;
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(endWheel, WHEEL_QUIET);
-    if (wheelLocked) return;
-
-    const now = performance.now();
-    if (!wheel) {
-      height = measure();
-      if (!height) return;
-      if (Math.abs(event.deltaY) >= 80) {
-        wheelLocked = true;
-        settle(directionOf(event.deltaY));
-        return;
-      }
-      wheel = { events: 0, sampledAt: now - 16, peakVelocity: 0 };
-      element.dataset.moving = 'true';
-    }
-
-    const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? height : 1;
-    const delta = event.deltaY * scale;
-    const velocity = delta / Math.max(8, now - wheel.sampledAt);
-    if (velocity * wheel.peakVelocity < 0 || Math.abs(velocity) > Math.abs(wheel.peakVelocity)) {
-      wheel.peakVelocity = velocity;
-    }
-    wheel.events++;
-    wheel.sampledAt = now;
-    draw(offset + delta);
-    if (Math.abs(offset) === height) {
-      wheel = null;
-      wheelLocked = true;
-      settle(directionOf(offset), velocity);
-    }
+    // Track inertia even while animating so it cannot start another transition.
+    if (!startsWheelGesture(event.deltaY, event.timeStamp) || drag || destination !== null) return;
+    height = measure();
+    if (height) settle(directionOf(event.deltaY), 0, true);
   }
 
   function onKeydown(event: KeyboardEvent) {
@@ -229,10 +176,8 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     const grabbed = drag;
     drag = null;
     if (grabbed?.target.hasPointerCapture(grabbed.id)) grabbed.target.releasePointerCapture(grabbed.id);
-    const wasMoving = destination !== null || wheel !== null || grabbed?.axis === 'vertical';
-    clearTimeout(wheelTimer);
-    wheel = null;
-    wheelLocked = false;
+    const wasMoving = destination !== null || grabbed?.axis === 'vertical';
+    startsWheelGesture = createWheelGesture();
     if (!wasMoving) return;
     suppressClick = true;
     finish(destination ?? 0);
@@ -257,7 +202,6 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     },
     dispose() {
       cancelAnimationFrame(animation);
-      clearTimeout(wheelTimer);
       if (drag?.target.hasPointerCapture(drag.id)) drag.target.releasePointerCapture(drag.id);
       element.style.removeProperty('--feed-offset');
       delete element.dataset.offsetActive;

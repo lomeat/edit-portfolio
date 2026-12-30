@@ -50,8 +50,8 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
 
   useEffect(() => {
     // Let the first streaming request get a frame before competing with background fetches.
-    if (prepareNeighbors) prefetch(positionRef.current.index);
-  }, [prefetch, prepareNeighbors]);
+    if (prepareNeighbors) prefetch(position.index);
+  }, [prefetch, prepareNeighbors, position.index]);
 
   const onOffset = useCallback((offset: number, height: number) => {
     if (count < 2) return;
@@ -72,8 +72,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
 
     const selected = wrap(index + (neighborDominates ? direction : 0), count);
     activate(slot, slotSources.current[slot].url, reels[selected].src);
-    prefetch(selected);
-  }, [activate, activeSlot, count, prepare, prefetch, reels]);
+  }, [activate, activeSlot, count, prepare, reels]);
 
   const onSettle = useCallback((direction: -1 | 0 | 1) => {
     preparedInGesture.current.clear();
@@ -97,7 +96,7 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
     setSoundPromptDismissed(true);
     toggleSound();
   };
-  const soundPromptHidden = soundPromptDismissed || loading || Boolean(notice);
+  const soundPromptHidden = soundPromptDismissed || !prepareNeighbors || loading || Boolean(notice);
 
   if (!count) return <main className="empty" role="status">Пока нет видео</main>;
 
@@ -120,80 +119,82 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
       }}
       {...pointerHandlers}
     >
-      {(count === 1 ? [0] : [0, 1, 2]).map(slot => {
-        const role = count === 1 ? 0 : slotRole(slot, position.centerSlot);
-        const index = wrap(position.index + role, count);
-        const reel = reels[index];
-        const attached = role === 0 || prepareNeighbors;
-        const previous = slotSources.current[slot];
-        // Keep the attached URL stable even if the cache finishes mid-playback.
-        if (previous?.source !== reel.src || (attached && !previous.attached)) {
-          slotSources.current[slot] = { source: reel.src, url: attached ? videoUrl(reel.src) : '', attached };
-        }
-        return (
-          <section
-            key={slot}
-            className="reel-slot"
-            style={{ '--slot-position': role } as CSSProperties}
-            aria-hidden={role !== 0}
-            inert={role !== 0}
-            data-reel-id={reel.id}
-          >
-            <div className="video-frame">
-              <video
-                ref={element => { videos.current[slot] = element; }}
-                src={attached ? slotSources.current[slot].url : undefined}
-                loop
-                playsInline
-                muted
-                controls={false}
-                controlsList="nodownload noremoteplayback"
-                preload={role >= 0 ? 'auto' : 'metadata'}
-                disablePictureInPicture
-                disableRemotePlayback
-                aria-label={`Работа ${index + 1}`}
-                {...videoEvents(slot)}
-                onContextMenu={event => event.preventDefault()}
-                draggable={false}
-              />
-              <div
-                className="reel-info"
-                onClickCapture={event => {
-                  if (event.detail && (event.target as Element).closest('.pill-strip') && (consumeClick() || isMoving())) {
-                    event.stopPropagation();
-                  }
-                }}
-                onClick={event => event.stopPropagation()}
-              >
-                <a
-                  className="reel-info__author-row"
-                  href="https://t.me/lomeat"
-                  target="_blank"
-                  rel="noopener noreferrer"
+      <div className="reel-track">
+        {(count === 1 ? [0] : [0, 1, 2]).map(slot => {
+          const role = count === 1 ? 0 : slotRole(slot, position.centerSlot);
+          const index = wrap(position.index + role, count);
+          const reel = reels[index];
+          const attached = role === 0 || prepareNeighbors;
+          const previous = slotSources.current[slot];
+          // Keep the attached URL stable even if the cache finishes mid-playback.
+          if (previous?.source !== reel.src || (attached && !previous.attached)) {
+            slotSources.current[slot] = { source: reel.src, url: attached ? videoUrl(reel.src) : '', attached };
+          }
+          return (
+            <section
+              key={slot}
+              className="reel-slot"
+              style={{ '--slot-position': role } as CSSProperties}
+              aria-hidden={role !== 0}
+              inert={role !== 0}
+              data-reel-id={reel.id}
+            >
+              <div className="video-frame">
+                <video
+                  ref={element => { videos.current[slot] = element; }}
+                  src={attached ? slotSources.current[slot].url : undefined}
+                  loop
+                  playsInline
+                  muted
+                  controls={false}
+                  controlsList="nodownload noremoteplayback"
+                  preload={role >= 0 || slotSources.current[slot].url.startsWith('blob:') ? 'auto' : 'metadata'}
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  aria-label={`Работа ${index + 1}`}
+                  {...videoEvents(slot)}
+                  onContextMenu={event => event.preventDefault()}
                   draggable={false}
-                  onClick={event => {
-                    if ((event.detail > 0 && consumeClick()) || isMoving()) event.preventDefault();
+                />
+                <div
+                  className="reel-info"
+                  onClickCapture={event => {
+                    if (event.detail && (event.target as Element).closest('.pill-strip') && (consumeClick() || isMoving())) {
+                      event.stopPropagation();
+                    }
                   }}
+                  onClick={event => event.stopPropagation()}
                 >
-                  <span className="reel-info__avatar">
-                    <img src={avatarUrl} alt="" draggable={false} />
-                  </span>
-                  <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
-                  <span className="reel-info__order">
-                    Заказать монтаж
-                    {role === 0 && <svg className="reel-info__shine" aria-hidden="true">
-                      <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="14 36" />
-                      <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 3 8 39" />
-                      <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 5 4 41" />
-                    </svg>}
-                  </span>
-                </a>
-                <ReelTags key={reel.id} active={role === 0} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
+                  <a
+                    className="reel-info__author-row"
+                    href="https://t.me/lomeat"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    onClick={event => {
+                      if ((event.detail > 0 && consumeClick()) || isMoving()) event.preventDefault();
+                    }}
+                  >
+                    <span className="reel-info__avatar">
+                      <img src={avatarUrl} alt="" draggable={false} />
+                    </span>
+                    <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
+                    <span className="reel-info__order">
+                      Заказать монтаж
+                      {role === 0 && <svg className="reel-info__shine" aria-hidden="true">
+                        <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="14 36" />
+                        <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 3 8 39" />
+                        <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 5 4 41" />
+                      </svg>}
+                    </span>
+                  </a>
+                  <ReelTags key={reel.id} active={role === 0} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />
+                </div>
               </div>
-            </div>
-          </section>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
       <header className="portfolio-header">
         <button
           type="button"

@@ -123,8 +123,7 @@ function trimCache() {
   }
 }
 
-// The prefetch window moves at the halfway point of a swipe, before React
-// commits the new slots. Never revoke a URL still in use during that gap.
+// The slots and prefetch window change in separate effects. Keep live URLs valid across both.
 export function retainVideoUrls(sources: readonly string[]) {
   attached = new Set(sources);
   trimCache();

@@ -27,28 +27,36 @@ function PillStrip({ className, label, children, active }: {
     const strip = row.parentElement!;
     const control = row.lastElementChild as HTMLLIElement;
     const items = Array.from(row.children).slice(0, -1) as HTMLLIElement[];
+    let measuredWidth = -1;
     const measure = () => {
-      for (const item of items) item.hidden = false;
+      for (const item of items) if (item.hidden) item.hidden = false;
+      measuredWidth = row.getBoundingClientRect().width;
       const gap = parseFloat(getComputedStyle(row).columnGap);
-      const widths = items.map(item => item.getBoundingClientRect().width);
+      const bounds = items.map(item => item.getBoundingClientRect());
       const button = control.firstElementChild!;
       const buttonWidth = parseFloat(getComputedStyle(button).width);
-      const count = hiddenPills(widths, row.getBoundingClientRect().width, gap, buttonWidth);
+      const count = hiddenPills(bounds.map(item => item.width), measuredWidth, gap, buttonWidth);
       setRemaining(count);
-      if (!count) setExpanded(false);
-      control.hidden = !count;
+      if (!count && expanded) setExpanded(false);
+      if (control.hidden !== !count) control.hidden = !count;
       const open = expanded && count > 0;
       const collapsing = closing && count > 0;
+      // Flex stretches each item to its line height. Read the actual first
+      // line before hiding overflow, including a wrapped long single label.
+      const height = open ? row.getBoundingClientRect().height
+        : count === items.length ? button.getBoundingClientRect().height : bounds[0].height;
       items.forEach((item, index) => {
         const extra = index >= items.length - count;
         item.toggleAttribute('data-extra', extra);
-        item.hidden = extra && !open && !collapsing;
+        if (extra && !open && !collapsing) item.hidden = true;
       });
-      const height = collapsing ? button.getBoundingClientRect().height : row.getBoundingClientRect().height;
-      strip.style.height = height + 'px';
+      if (strip.style.height !== height + 'px') strip.style.height = height + 'px';
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(([entry]) => {
+      // Ignore initial delivery and height changes caused by our own collapse.
+      if (Math.abs(entry.contentRect.width - measuredWidth) > .01) measure();
+    });
     observer.observe(row);
     document.fonts.addEventListener('loadingdone', measure);
     return () => {

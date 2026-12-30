@@ -63,7 +63,7 @@
       function snapshot(label) {
         record(label, {
           activeId: feed.dataset.activeId, moving: feed.dataset.moving,
-          offset: slots[0].style.transform || '0px', origin: media(origin), neighbor: media(neighbor),
+          offset: contentWindow.getComputedStyle(feed.querySelector('.reel-track')).transform || '0px', origin: media(origin), neighbor: media(neighbor),
         });
       }
 

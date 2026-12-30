@@ -29,6 +29,10 @@
   cursor: pointer;
   background: #090909;
 }
+.reel-track {
+  position: absolute;
+  inset: 0;
+}
 .reel-slot {
   position: absolute;
   inset: calc(var(--slot-position) * 100%) 0 auto;
@@ -523,7 +527,7 @@ video {
   background: none;
   font: 600 clamp(20px, 5vw, 32px) / 1.15 Benzin, sans-serif;
   text-shadow: 0 1px 5px #000;
-  animation: loading-appear 100ms ease-out 160ms backwards;
+  animation: loading-appear 100ms ease-out;
 }
 .notice__spinner {
   display: block;
@@ -542,7 +546,7 @@ video {
   to { transform: rotate(1turn); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .notice__spinner { animation: loading-spin 800ms linear 160ms infinite; }
+  .notice__spinner { animation: loading-spin 800ms linear infinite; }
 }
 @media (max-width: 600px), (hover: none) and (pointer: coarse) {
   .video-frame, .reel-description__sheet, .portfolio-header {

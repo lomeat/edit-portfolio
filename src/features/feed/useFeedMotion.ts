@@ -29,15 +29,21 @@ function directionOf(offset: number): Direction {
 function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks>) {
   let height = 0;
   let offset = 0;
-  // Update only the three stable layers, not an inherited property on the whole feed.
-  const slots = Array.from(element.querySelectorAll<HTMLElement>('.reel-slot'));
-  function translate(value: number) {
-    const transform = value ? `translate3d(0, ${-value}px, 0)` : '';
-    for (const slot of slots) slot.style.transform = transform;
+  const track = element.querySelector<HTMLElement>('.reel-track')!;
+  const transform = (value: number) => `translate3d(0, ${-value}px, 0)`;
+  let animation = 0;
+  let glide: Animation | null = null;
+  function cancelGlide() {
+    cancelAnimationFrame(animation);
+    if (glide) {
+      glide.onfinish = null;
+      glide.cancel();
+      glide = null;
+    }
   }
+
   let drag: Drag | null = null;
   let startsWheelGesture = createWheelGesture();
-  let animation = 0;
   let destination: Direction | null = null;
   let suppressClick = false;
 
@@ -48,18 +54,18 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     const clamped = Math.max(-height, Math.min(height, next));
     if (clamped === offset) return;
     offset = clamped;
-    translate(offset);
+    track.style.transform = offset ? transform(offset) : '';
     callbacks.current.onOffset(offset, height);
   }
 
   function finish(direction: Direction) {
-    cancelAnimationFrame(animation);
-    draw(direction * height);
+    cancelGlide();
+    if (offset !== direction * height) callbacks.current.onOffset(direction * height, height);
     // The ring rebases in the same frame, while the destination is still in view.
     callbacks.current.onSettle(direction);
     destination = null;
     offset = 0;
-    translate(0);
+    track.style.transform = '';
     element.dataset.moving = 'false';
   }
 
@@ -76,16 +82,43 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
     const started = performance.now();
     const duration = fromWheel ? 190 : 108 + 152 * Math.abs(distance) / height;
     const tangent = fromWheel ? 1.5 : Math.max(0, Math.min(3, velocity * duration / distance));
-    const tick = (now: number) => {
-      const progress = Math.max(0, Math.min(1, (now - started) / duration));
-      if (progress === 1) {
-        finish(direction);
-        return;
+    const positionAt = (t: number) => {
+      const eased = t * t * (3 - 2 * t) + tangent * t * (1 - t) * (1 - t);
+      return from + distance * eased;
+    };
+
+    if (typeof track.animate === 'function') {
+      // Equally spaced x control points give exactly the same release curve as positionAt.
+      const motion = track.animate([
+        { transform: transform(from) },
+        { transform: transform(direction * height) },
+      ], {
+        duration, fill: 'forwards',
+        easing: `cubic-bezier(0.333333, ${tangent / 3}, 0.666667, 1)`,
+      });
+      glide = motion;
+      motion.onfinish = () => {
+        if (glide === motion) finish(direction);
+      };
+      // The browser moves the track. Only watch until the dominant clip changes.
+      const watchHalfway = () => {
+        if (glide !== motion) return;
+        const t = Math.min(1, Number(motion.currentTime) / duration);
+        const value = positionAt(t);
+        const crossed = direction ? Math.abs(value) > height / 2 : Math.abs(value) < height / 2;
+        if (crossed) callbacks.current.onOffset(value, height);
+        else animation = requestAnimationFrame(watchHalfway);
+      };
+      if (direction ? Math.abs(from) <= height / 2 : Math.abs(from) >= height / 2) {
+        animation = requestAnimationFrame(watchHalfway);
       }
-      // Start at the release velocity and come to rest at the centered reel.
-      const remaining = 1 - progress;
-      const eased = progress * progress * (3 - 2 * progress) + tangent * progress * remaining * remaining;
-      draw(from + distance * eased);
+      return;
+    }
+
+    const tick = (now: number) => {
+      const t = Math.max(0, (now - started) / duration);
+      if (t >= 1) return finish(direction);
+      draw(positionAt(t));
       animation = requestAnimationFrame(tick);
     };
     animation = requestAnimationFrame(tick);
@@ -125,7 +158,7 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
       drag.sampledAt = now;
     }
     if (Math.abs(dy) > Math.abs(drag.peakOffset)) drag.peakOffset = dy;
-    element.dataset.moving = 'true';
+    if (!offset) element.dataset.moving = 'true';
     draw(dy);
   }
 
@@ -204,9 +237,9 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
       return suppressed;
     },
     dispose() {
-      cancelAnimationFrame(animation);
+      cancelGlide();
       if (drag?.target.hasPointerCapture(drag.id)) drag.target.releasePointerCapture(drag.id);
-      translate(0);
+      track.style.transform = '';
       delete element.dataset.moving;
       window.removeEventListener('wheel', onWheel, true);
       element.removeEventListener('keydown', onKeydown);

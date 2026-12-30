@@ -12,7 +12,18 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
   const [muted, setMuted] = useState(true);
   const [prepareNeighbors, setPrepareNeighbors] = useState(false);
   const [notice, setNotice] = useState('');
-  const [loading, setLoading] = useState(Boolean(initialSource));
+  const [loading, showLoading] = useState(false);
+  const loadingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Don't mount and remove the loading overlay during a short decoder warm-up.
+  const setLoading = useCallback((pending: boolean) => {
+    if (!pending) {
+      clearTimeout(loadingTimer.current);
+      loadingTimer.current = undefined;
+      showLoading(false);
+    } else if (loadingTimer.current === undefined) {
+      loadingTimer.current = setTimeout(() => showLoading(true), 160);
+    }
+  }, []);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const activeSlot = useRef(0);
   const activeSource = useRef(initialSource);
@@ -37,7 +48,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       setPrepareNeighbors(true);
       syncAudio(video);
     }, timeUpdate);
-  }, [start, syncAudio]);
+  }, [start, syncAudio, setLoading]);
 
   const prepareAudio = useCallback((sources: readonly string[]) => {
     audioWindow.current = sources;
@@ -70,7 +81,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     pauseExcept(slot);
     if (!video || !alive.current) return;
     start.reset(video);
-    video.muted = true;
+    if (!video.muted) video.muted = true;
     setNotice('');
     setLoading(false);
     if (reading.current || document.hidden) return;
@@ -100,7 +111,7 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
       audio.stop();
       setNotice(video.error ? VIDEO_FAILED : PLAY_BLOCKED);
     });
-  }, [audio, pauseExcept, start, watchStart]);
+  }, [audio, pauseExcept, start, watchStart, setLoading]);
 
   const resumeActive = useCallback(() => {
     const source = activeSource.current;
@@ -134,6 +145,8 @@ export function useFeedPlayback(initialSource: string | undefined, initialMedia:
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       alive.current = false;
+      clearTimeout(loadingTimer.current);
+      loadingTimer.current = undefined;
       ++playVersion.current;
       start.reset();
       audio.stop();

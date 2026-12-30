@@ -59,13 +59,14 @@ function createMotion(element: HTMLElement, callbacks: RefObject<MotionCallbacks
   }
 
   function finish(direction: Direction) {
-    cancelGlide();
     if (offset !== direction * height) callbacks.current.onOffset(direction * height, height);
-    // The ring rebases in the same frame, while the destination is still in view.
+    // Clear the underlying drag offset while the animation still holds its last
+    // frame. React measures the incoming panel during the synchronous rebase.
+    track.style.transform = '';
+    cancelGlide();
     callbacks.current.onSettle(direction);
     destination = null;
     offset = 0;
-    track.style.transform = '';
     element.dataset.moving = 'false';
   }
 

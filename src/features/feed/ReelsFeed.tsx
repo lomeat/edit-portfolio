@@ -181,11 +181,11 @@ export function ReelsFeed({ reels }: { reels: readonly Reel[] }) {
                     <span className="reel-info__author">Мышб <span className="reel-info__handle">@lomeat</span></span>
                     <span className="reel-info__order">
                       Заказать монтаж
-                      {role === 0 && <svg className="reel-info__shine" aria-hidden="true">
+                      <svg className="reel-info__shine" aria-hidden="true">
                         <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="14 36" />
                         <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 3 8 39" />
                         <rect width="100%" height="100%" rx="7.5" pathLength="100" strokeDasharray="0 5 4 41" />
-                      </svg>}
+                      </svg>
                     </span>
                   </a>
                   <ReelTags key={reel.id} active={role === 0} title={reel.title} author={reel.author} categories={reel.categories} tags={reel.tags} difficulty={reel.difficulty} />

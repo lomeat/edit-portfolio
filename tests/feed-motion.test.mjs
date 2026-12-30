@@ -22,7 +22,7 @@ function setup(t, { native = true, reduced = false } = {}) {
     },
   };
   if (native) track.animate = (keyframes, options) => {
-    const animation = { keyframes, options, currentTime: 0, cancel() { this.cancelled = true; } };
+    const animation = { keyframes, options, currentTime: 0, cancel() { this.transformOnCancel = track.style.transform; this.cancelled = true; } };
     animations.push(animation);
     return animation;
   };
@@ -43,7 +43,10 @@ function setup(t, { native = true, reduced = false } = {}) {
   });
   const motion = exports.createMotion(element, { current: {
     onOffset(offset, height) { offsets.push(offset / height); },
-    onSettle(direction) { settled.push(direction); },
+    onSettle(direction) {
+      assert.equal(track.style.transform, '', 'slot layout must see the final track position');
+      settled.push(direction);
+    },
   } });
   t.after(() => motion.dispose());
   function drag(distance, cancel = false) {
@@ -77,6 +80,7 @@ test('native settling crosses halfway without writing transforms from JS on each
   assert.equal(writes.length, writesAtRelease);
   assert.deepEqual(settled, []);
   a.onfinish();
+  assert.equal(a.transformOnCancel, '', 'removing the animation must not expose the drag offset');
   assert.deepEqual(settled, [1]);
   assert.equal(motion.isMoving(), false);
   assert.equal(writes.at(-1), '');
